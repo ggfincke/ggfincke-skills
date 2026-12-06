@@ -25,7 +25,7 @@ For local development in this environment, install canonical personal skills to:
 
 - `~/.agents/skills/<skill-name>/`
 
-Codex discovers that shared location directly. Do not also install the same personal skill under `~/.codex/skills`; Codex can discover both paths and surface duplicate entries. `scripts/sync-skills.py --target agents --target claude` updates `~/.agents/skills` and `~/.claude/skills`, while the explicit `--target codex` option remains only for legacy environments.
+Codex discovers that shared location directly. Do not also install the same personal skill under `~/.codex/skills`; Codex can discover both paths and surface duplicate entries. `scripts/sync-skills.py --target agents --target claude --target agy` updates `~/.agents/skills`, `~/.claude/skills`, and `~/.gemini/antigravity-cli/skills`, while the explicit `--target codex` option remains only for legacy environments.
 
 ## Coral
 
@@ -78,8 +78,7 @@ Use this repo as the canonical source, then sync outward:
 
 - Active development: `--mode link`
 - Stable snapshots: `--mode copy`
-- Default personal Agents/Codex and Claude use: `--target agents --target claude`
-- Explicit additional agy installation: `--target agy` (or `--target all` for all three)
+- Default personal Agents/Codex, Claude, and agy use: `--target all` (same as no `--target`)
 - Project-local Claude use: `--target project-claude --project <repo>`
 - Project-local agy/agents use: `--target project-agy --project <repo>`
 

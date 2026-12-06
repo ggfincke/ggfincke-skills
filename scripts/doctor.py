@@ -340,7 +340,7 @@ def main() -> int:
 	)
 	parser.add_argument("--provider", choices=PROVIDERS)
 	args = parser.parse_args()
-	targets = args.target or ["agents", "claude"]
+	targets = args.target or ["agents", "claude", "agy"]
 	sources = ROOT / "skills"
 	if args.project:
 		if args.project_repo:

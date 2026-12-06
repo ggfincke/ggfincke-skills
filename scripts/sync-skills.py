@@ -913,7 +913,7 @@ def main() -> int:
 		target_names = requested
 	else:
 		base_dir = SKILLS_DIR
-		target_names = args.target or ["agents", "claude"]
+		target_names = args.target or list(DEFAULT_GLOBAL_SKILL_TARGETS)
 
 	targets = expand_targets(target_names, project)
 	global_agents = (

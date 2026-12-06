@@ -27,7 +27,7 @@ generated-check: ## Verify generated references and instruction outputs without 
 	$(PYTHON) skills/working-conventions/scripts/export-cursor-guard.py --check
 
 doctor: ## Inspect existing local skill hosts and broker configuration without repair
-	$(PYTHON) $(SCRIPTS)/doctor.py --target agents --target claude
+	$(PYTHON) $(SCRIPTS)/doctor.py --target agents --target claude --target agy
 
 test: ## Run the sync/parser/checker regression tests
 	$(PYTHON) -m unittest discover -s tests -p 'test_*.py'
@@ -58,16 +58,16 @@ format-python-check: ## Non-mutating Ruff + Python comment-style check
 check: validate generated-check test broker-check format-check format-python-check audit ## Full gate: validate, generated outputs, tests, broker, format, audits
 
 sync: check ## Symlink all skills into canonical Codex/agents + Claude roots
-	$(PYTHON) $(SCRIPTS)/sync-skills.py --target agents --target claude --mode link
+	$(PYTHON) $(SCRIPTS)/sync-skills.py --target agents --target claude --target agy --mode link
 
 sync-force: check ## Symlink all skills, replacing existing installs
-	$(PYTHON) $(SCRIPTS)/sync-skills.py --target agents --target claude --mode link --force
+	$(PYTHON) $(SCRIPTS)/sync-skills.py --target agents --target claude --target agy --mode link --force
 
 sync-copy: check ## Copy all skills as stable snapshots
-	$(PYTHON) $(SCRIPTS)/sync-skills.py --target agents --target claude --mode copy
+	$(PYTHON) $(SCRIPTS)/sync-skills.py --target agents --target claude --target agy --mode copy
 
 sync-copy-force: check ## Copy all skills as stable snapshots, replacing existing installs
-	$(PYTHON) $(SCRIPTS)/sync-skills.py --target agents --target claude --mode copy --force
+	$(PYTHON) $(SCRIPTS)/sync-skills.py --target agents --target claude --target agy --mode copy --force
 
 sync-agy: check ## Symlink all skills into Antigravity CLI (agy)
 	$(PYTHON) $(SCRIPTS)/sync-skills.py --target agy --mode link
