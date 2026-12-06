@@ -63,10 +63,10 @@ make install-hooks
 CI runs the full gate's skill validation, regression tests, worker-broker checks, and
 root format checks on every push and pull request (`.github/workflows/validate.yml`).
 
-Install all skills into the personal Agents and Claude locations by symlink for active development. Codex discovers personal skills from the shared Agents location:
+Install all skills into the personal Agents, Claude, and agy locations by symlink for active development. Codex discovers personal skills from the shared Agents location:
 
 ```bash
-python3 scripts/sync-skills.py --target agents --target claude --mode link
+python3 scripts/sync-skills.py --target agents --target claude --target agy --mode link
 ```
 
 Install canonical Claude custom agents separately:
@@ -192,7 +192,7 @@ The doctor resolves the registered broker Node/CLI pair before falling back to t
 
 ## Deployment generations and local rollout
 
-The default CLI and `make sync` target Agents/Codex and Claude only. Antigravity remains available through an explicit `--target agy` or `--target all`. This audit rollout preserves link installations and Claude's unrelated `tldraw-offline` package.
+The default CLI and `make sync` target Agents/Codex, Claude, and Antigravity (agy). This audit rollout preserves link installations and Claude's unrelated `tldraw-offline` package.
 
 Every managed root records `.ggfincke-skills-generation.json`: actual package-content hashes, link/copy mode, generated-region hashes, and a deterministic generation hash. Separate source lanes coexist in the receipt. A dirty Git revision cannot replace content identity. Global package replacements, instruction updates, generation receipts, and reviewed prunes commit in one rollback unit. Instruction aliases are coalesced and manual text survives. No sync implicitly enables `--force`; `--skip-always-on` explicitly leaves existing instructions in place and exposes retained drift to the doctor.
 
