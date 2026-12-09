@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # scripts/compile-skill-references.py
-# package neutral review protocols and compile the separate react rule collections
+# compile the separate react rule collections into standalone reference files
 
 from __future__ import annotations
 
@@ -17,17 +17,6 @@ COLLECTIONS = {
 	"performance": "React Performance Rules",
 	"composition": "React Composition Patterns",
 }
-SHARED_REVIEW_CONSUMERS = (
-	"architecture-review",
-	"consolidation-audit",
-	"simplification-review",
-	"docs-freshness-audit",
-	"test-audit",
-	"mega-review",
-	"security-remediation",
-	"fan-out",
-	"working-conventions",
-)
 SECTION_RE = re.compile(r"^## (\d+)\. (.+) \(([-a-z0-9]+)\)$", re.MULTILINE)
 
 
@@ -186,17 +175,6 @@ def main() -> int:
 	parser.add_argument("--check", action="store_true", help="Report drift without writing files.")
 	args = parser.parse_args()
 	outputs = []
-	protocol = (ROOT / "skills/verify-review-findings/references/review-protocol.md").read_text(
-		encoding="utf-8"
-	)
-	for name in SHARED_REVIEW_CONSUMERS:
-		outputs.append(
-			(
-				ROOT / "skills" / name / "references/review-protocol.md",
-				"<!-- Generated from verify-review-findings/references/review-protocol.md; edit that source. -->\n"
-				+ protocol,
-			)
-		)
 	for name, title in COLLECTIONS.items():
 		package = ROOT / "skills/react-best-practices"
 		directory = package / "rules" / name

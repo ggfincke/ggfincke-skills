@@ -2,7 +2,7 @@
 
 Load this reference only in mega-review's full profile. The core profile never opens it.
 
-Review the authorized local codebase; do not probe production or third-party systems. Use the neutral evidence/approval protocol, keep findings tied to concrete data flow and caller/runtime constraints, and distinguish confirmed exposures from hardening suggestions. Never claim the whole application is secure.
+Review the authorized local codebase; do not probe production or third-party systems. Keep findings tied to concrete data flow and caller/runtime constraints, and distinguish confirmed exposures from hardening suggestions. Never claim the whole application is secure.
 
 Run five panels, using the installed `security-remediation` skill as optional specialization when available:
 

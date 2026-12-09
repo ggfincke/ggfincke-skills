@@ -97,7 +97,3 @@ The review skills write their dated audit documents to `dev-docs/` for the same 
 
 - These are conventions, not a procedure: there is rarely a reason to load this body. It exists to host the always-on rules as their source of truth and to record the rationale and carve-outs.
 - Related always-on conventions live in their own skills (e.g. comment-style). Future working-discipline rules can be added here as additional titled always-on blocks.
-
-## Shared evidence and approval
-
-Use [review-protocol.md](references/review-protocol.md) for evidence-based verification, the five action-group authorization dimensions, and handoffs. Keep this skill's specialized question, permitted references, and output requirements. The packaged protocol is neutral and self-contained.

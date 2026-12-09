@@ -110,7 +110,3 @@ When the host cannot run isolated worktree subagents, say so and offer the same 
 - This skill mirrors `/batch` and adds two things: approved-doc input, and the repository's own branch, test, and approval conventions.
 - It uses the host's native subagents. Read-only multi-lens fan-outs belong to mega-review.
 - To clean up merged branches and worktrees afterward, use branch-sweep.
-
-## Shared evidence and approval
-
-Use [review-protocol.md](references/review-protocol.md) for evidence-based verification, the five action-group authorization dimensions, and handoffs. Keep this skill's specialized question, permitted references, and output requirements. The packaged protocol is neutral and self-contained.

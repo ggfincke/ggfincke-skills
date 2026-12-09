@@ -55,7 +55,6 @@ class StandalonePackaging(unittest.TestCase):
 							queue.append(target)
 				if name == "mega-review":
 					# the core profile stays security-free: only SKILL.md may route to the security lens
-					self.assertTrue(any(path.name == "review-protocol.md" for path in visited))
 					linkers = {
 						path.name
 						for path in visited
@@ -64,21 +63,13 @@ class StandalonePackaging(unittest.TestCase):
 					}
 					self.assertEqual(linkers, {"SKILL.md"})
 
-	def test_generated_collections_and_shared_protocol_match_authoritative_sources(self) -> None:
+	def test_generated_collections_match_authoritative_sources(self) -> None:
 		package = support.REPO_ROOT / "skills/react-best-practices"
 		for collection, title in compiler.COLLECTIONS.items():
 			actual = (package / "references" / f"{collection}-rules.md").read_text()
 			self.assertEqual(
 				actual, compiler.compile_collection(package / "rules" / collection, title)
 			)
-		source = (
-			support.REPO_ROOT / "skills/verify-review-findings/references/review-protocol.md"
-		).read_text()
-		for name in compiler.SHARED_REVIEW_CONSUMERS:
-			copy = (
-				support.REPO_ROOT / "skills" / name / "references/review-protocol.md"
-			).read_text()
-			self.assertEqual(copy.split("\n", 1)[1], source)
 
 
 if __name__ == "__main__":

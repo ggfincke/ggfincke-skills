@@ -151,7 +151,7 @@ The default CLI and `make sync` target Agents/Codex, Claude, and Antigravity (ag
 
 Every managed root records `.ggfincke-skills-generation.json`: actual package-content hashes, link/copy mode, generated-region hashes, and a deterministic generation hash. Separate source lanes coexist in the receipt. A dirty Git revision cannot replace content identity. Global package replacements, instruction updates, generation receipts, and reviewed prunes commit in one rollback unit. Instruction aliases are coalesced and manual text survives. No sync implicitly enables `--force`; `--skip-always-on` explicitly leaves existing instructions in place and exposes retained drift to the doctor.
 
-The consolidated owners are `react-best-practices` (core/TypeScript/performance/Next.js/composition/view transitions), `frontend-workbench` (build/audit), and `test-audit` (gaps/prune). Retire exactly `vercel-react-best-practices`, `vercel-composition-patterns`, `web-design-guidelines`, `vercel-react-view-transitions`, `test-coverage-audit`, `test-pruning-audit`, `mega-review-core`, and `phased-implementation` (replaced by the explicit-only `fan-out`) after reviewing the prune plan. `action-first` remains installed but requires an explicit request; Codex metadata disables implicit invocation. `mega-review` includes its own neutral protocol; its core profile never loads the security reference.
+The consolidated owners are `react-best-practices` (core/TypeScript/performance/Next.js/composition/view transitions), `frontend-workbench` (build/audit), `simplification-review` (local cleanup + cross-file consolidation), and `test-audit` (gaps/prune). `action-first` remains installed as explicit-only; `mega-review`'s core profile never loads the security reference.
 
 ```bash
 python3 scripts/sync-skills.py --target agents --target claude --mode link --prune --dry-run
@@ -167,4 +167,4 @@ python3 scripts/sync-skills.py --project-repo tierlistbuilder --project /path/to
 
 After reviewing that target-specific plan, repeat without `--dry-run`. Follow the target's local exclude convention for both skill roots; the example does not install anything by itself. Fresh host sessions are needed to check discovery independently of files on disk.
 
-Use `make generate` to refresh compiled rule collections, packaged neutral review protocols, this repository's generated `AGENTS.md` region, and the Cursor guard asset. `make generated-check` verifies all four sources without writing. Repository instruction generation has a fixed local target and does not relax installer destination guards.
+Use `make generate` to refresh compiled rule collections, this repository's generated `AGENTS.md` region, and the Cursor guard asset. `make generated-check` verifies all three sources without writing. Repository instruction generation has a fixed local target and does not relax installer destination guards.
