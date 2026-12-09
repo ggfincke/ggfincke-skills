@@ -24,14 +24,10 @@ Choose from the request and say which mode you are running. If it is unclear, as
 
 ## After approval
 
-Do only the approved additions or removals, in the suite's existing style, then run the affected suite and report results; after removals, a green re-run is mandatory before reporting done. For more than a couple of changes, work one batch at a time, or point the user to the fan-out skill to run independent batches as parallel worktree units.
+Do only the approved additions or removals, in the suite's existing style, then run the affected suite and report results; after removals, a green re-run is mandatory before reporting done. For more than a couple of changes, work one batch at a time, or use `$fan-out` to run independent batches in parallel.
 
 ## References
 
 - [gaps.md](references/gaps.md) and [usage-gaps.md](references/usage-gaps.md): what is worth testing, what to deliberately skip, assertion quality, required output, and prompts.
 - [prune.md](references/prune.md) and [usage-prune.md](references/usage-prune.md): what to flag, classification, the safety check, required output, and prompts.
 - [the prune template](assets/templates/test-audit-prune-template.md): copy to a dated doc, normally `dev-docs/test-audit-prune-YYYY-MM-DD.md`; never edit the packaged template.
-
-## Shared evidence and approval
-
-Use [review-protocol.md](references/review-protocol.md) for evidence-based verification, the five action-group authorization dimensions, and handoffs. Keep this skill's specialized question, permitted references, and output requirements. The packaged protocol is neutral and self-contained.

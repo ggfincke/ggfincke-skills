@@ -5,7 +5,7 @@
 **Lifecycle Status:** Proposed / Approved / In Progress / Complete / Partially Complete
 **Scope:** [Repo/path/branch/diff surface reviewed]
 **Codebase Size:** [X source files / Y lines, with exclusions named]
-**Lenses run:** [bug-hunt, simplification, consolidation, test-gaps, performance]
+**Lenses run:** [bug-hunt, simplification, test-gaps, performance]
 **Security:** Out of scope by design; use a separate security-remediation pass when needed.
 **Mode:** Read-only review / implementation plan / implementation tracking
 **Effort:** [Standard / Thorough / Exhaustive - agent count & model tiers used, caps honored]
@@ -37,7 +37,7 @@ _One row per root cause. Tag every lens that surfaced the finding._
 | ID | Lens(es) | Finding / Recommendation | Severity / Priority | Confidence | Risk | Action Group | Status |
 | -- | -------- | ------------------------ | ------------------- | ---------- | ---- | ------------ | ------ |
 | F1 | bug-hunt | [Short title] | [Crit/High/Med/Low] | [H/M/L] | [Low/Med/High] | A | Proposed |
-| F2 | consolidation, simplification | [Short title] | [..] | [..] | [..] | A | Proposed |
+| F2 | simplification | [Short title] | [..] | [..] | [..] | A | Proposed |
 | F3 | performance | [Short title] | [..] | [..] | [..] | B | Proposed |
 | F4 | test-gaps | [Behavior to protect] | [High/Med/Low priority] | [H/M/L] | [N/A or Low/Med/High] | B | Proposed |
 
@@ -57,37 +57,21 @@ _One row per root cause. Tag every lens that surfaced the finding._
 **Recommendation:** [Minimal fix; behavior to preserve]
 **Validation Needed If Implemented:** [Focused tests, gates, or manual checks]
 
-### Simplification
+### Simplification & Consolidation
 
 #### F2. [Finding title]
 
 **Status:** Confirmed
-**Lens(es):** simplification, consolidation when applicable
+**Lens(es):** simplification
 **Severity / Confidence / Risk:** [..] / [..] / [..]
 **Action Group:** [A]
 
-**Issue:** [Unnecessary complexity, local duplication, or efficiency problem]
+**Issue:** [Unnecessary complexity, overengineering, dead code, cross-file duplication, or drift]
 **Behavior preservation:** [Outputs, side effects, API, and error behavior]
 **Evidence:** [Live references and why the change is safe]
-**Recommendation:** [Behavior-preserving simplification]
-**Validation:** [Focused checks or comparison]
-**Considered and rejected:** [Nearby candidates and why they were not recommended]
-
-### Consolidation
-
-#### F[n]. [Finding title]
-
-**Status:** Confirmed
-**Lens(es):** consolidation
-**Severity / Confidence / Risk:** [..] / [..] / [..]
-**Action Group:** [A]
-
-**Issue:** [Duplication, drift, or missing abstraction]
-**Evidence:** [Parallel implementations or boundaries, with proof of sameness or intentional divergence]
-**Impact:** [Drift, maintenance cost, bug risk, or boundary confusion]
-**Recommendation:** [Shared abstraction, deletion, relocation, or documented divergence]
-**Validation:** [Tests, checks, and grep confirmations]
-**Considered and rejected:** [Similar candidates checked and refuted]
+**Recommendation:** [Behavior-preserving simplification, merge, or deletion]
+**Validation:** [Focused checks, tests, or grep confirmations]
+**Considered and rejected:** [Nearby candidates checked and refuted]
 
 ### Performance
 
@@ -129,7 +113,7 @@ _One row per root cause. Tag every lens that surfaced the finding._
 
 ## What's Not Worth Doing
 
-- **[Tempting change]** - [Why it is low-value, risky, or outside the five-lens scope].
+- **[Tempting change]** - [Why it is low-value, risky, or outside the four-lens scope].
 
 ## Integrated Action Groups
 

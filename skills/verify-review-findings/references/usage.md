@@ -91,7 +91,7 @@ or speculative ones. Summarize what changed and what to test.
 
 ```
 Finding [N] is confirmed but bigger than a spot fix. Hand it to [simplification-review /
-security-remediation / consolidation-audit] using the evidence you already gathered, and
+security-remediation / architecture-review] using the evidence you already gathered, and
 produce that skill's plan before editing.
 ```
 

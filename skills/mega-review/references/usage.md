@@ -6,12 +6,12 @@ Invocation variants, lens scoping, and the two owner-less lens protocols (bug-hu
 
 - **Whole branch into one doc:** "mega-review this branch vs main - all lenses, one doc, be thorough."
 - **Whole codebase:** "full max-effort audit of the whole repo - every lens, exhaustive, write the mega doc." (Confirm scope; this is the most expensive form.)
-- **Large diff / worktree:** "the works on the current diff - bugs, simplification, consolidation, security, tests, perf - one document."
+- **Large diff / worktree:** "the works on the current diff - bugs, simplification, security, tests, perf - one document."
 - **Scoped lenses:** "mega-review but skip security" / "just bugs + simplification + perf" / "everything except the test-gap lens."
 - **With a cap:** "mega-review, but stay tight - don't spawn more than ~10 agents, lean tiers, tell me what you skipped."
-- **Core profile:** "mega-review core on this branch" / "mega-review without security - the other five lenses, one doc."
+- **Core profile:** "mega-review core on this branch" / "mega-review without security - the other four lenses, one doc."
 
-The core profile is the repeatable security-free five-lens run and never opens the security reference; use the scoped form below when you need a different subset.
+The core profile is the repeatable security-free four-lens run and never opens the security reference; use the scoped form below when you need a different subset.
 
 ## Lens scoping
 
@@ -51,13 +51,12 @@ Skip: speculative micro-optimizations off the hot path, anything the profiler/me
 
 Collapse these to one finding tagged with both lenses:
 
-- Duplicated helper / copy-paste = consolidation + simplification.
 - Unbounded query or unpaginated list = performance + bug-hunt.
 - Untested critical logic surfaced by another lens = feeds the test-gaps lens directly.
 
 ## Follow-ups after the doc
 
 - Approve groups: "do Group A and B", "apply all low-risk", "show diffs for Group C first", "skip security findings for now".
-- Hand execution to fan-out: "/fan-out groups A, B, and D" - independent groups run as parallel worktree units, coupled groups stay in one unit, and the mega doc stays updated as the source of truth.
+- Hand execution to fan-out: `/fan-out groups A, B, and D` (or `/fan-out worktrees` / `/fan-out prs`) to run independent groups in parallel while keeping the mega doc updated.
 - Re-verify: "re-check F3, I think it's stale" / "the refute on F7 was weak - prove it's not real."
 - Narrow: "just the bug-hunt findings - ignore the rest for now."

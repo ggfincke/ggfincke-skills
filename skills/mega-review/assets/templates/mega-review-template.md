@@ -5,7 +5,7 @@
 **Lifecycle Status:** Proposed / Approved / In Progress / Complete / Partially Complete
 **Scope:** [Repo/path/branch/diff surface reviewed]
 **Codebase Size:** [X source files / Y lines, with exclusions named]
-**Lenses run:** [bug-hunt, simplification, consolidation, security, test-gaps, performance - note any scoped out and why]
+**Lenses run:** [bug-hunt, simplification, security, test-gaps, performance - note any scoped out and why]
 **Mode:** Read-only review / implementation plan / implementation tracking
 **Effort:** [Standard / Thorough / Exhaustive - agent count & model tiers used, caps honored]
 
@@ -26,7 +26,7 @@
 
 ## Codebase Snapshot
 
-_Brief - enough to ground the findings. Lean on consolidation-audit's fuller map only if the consolidation lens needed it._
+_Brief - enough to ground the findings across the reviewed surface._
 
 - `[path/to/entrypoint]` ([X] lines) - [what it does]
 - [Core service stacks, UI/presentation layer, utilities, config/types - key files + counts]
@@ -40,7 +40,7 @@ _One row per root cause. The Lens column lists every lens it surfaced under (ded
 | ID | Lens(es) | Finding / Recommendation | Severity / Priority | Confidence | Risk | Action Group | Status |
 | -- | -------- | ------------------------ | ------------------- | ---------- | ---- | ------------ | ------ |
 | F1 | bug-hunt | [Short title] | [Crit/High/Med/Low] | [H/M/L] | [Low/Med/High] | A | Proposed |
-| F2 | consolidation, simplification | [Short title] | [..] | [..] | [..] | A | Proposed |
+| F2 | simplification | [Short title] | [..] | [..] | [..] | A | Proposed |
 | F3 | security | [Short title] | [..] | [..] | [..] | B | Proposed |
 | F4 | performance | [Short title] | [..] | [..] | [..] | C | Proposed |
 | F5 | test-gaps | [Behavior to protect] | [High/Med/Low priority] | [H/M/L] | [N/A or Low/Med/High] | C | Proposed |
@@ -74,37 +74,21 @@ _Grouped by lens for readability; cross-lens findings appear once, under their p
 **Validation Needed If Implemented:**
 - [Focused tests/gates/commands]
 
-### Simplification
+### Simplification & Consolidation
 
 #### F2. [Finding title]
 
 **Status:** Confirmed
-**Lens(es):** consolidation, simplification
+**Lens(es):** simplification
 **Severity / Confidence / Risk:** [..] / [..] / [..]
 **Action Group:** [A]
 
-**Issue:** [what is unnecessarily complex, duplicated locally, inefficient, or harder to understand than needed]
+**Issue:** [unnecessary complexity, overengineering, dead code, cross-file duplication, or drift]
 **Behavior preservation:** [outputs / side effects / API / error behavior that must stay unchanged]
-**Evidence:** [live references showing duplication, dead code, confusing control flow, or hot-path efficiency issue]
-**Recommendation:** [behavior-preserving simplification; no public API or data-shape changes unless explicitly approved]
-**Validation:** [focused tests/checks/manual comparison needed]
-**Considered and rejected:** [nearby simplifications checked but not recommended, with reason]
-
-### Consolidation
-
-#### F[n]. [Finding title]
-
-**Status:** Confirmed
-**Lens(es):** consolidation
-**Severity / Confidence / Risk:** [..] / [..] / [..]
-**Action Group:** [A]
-
-**Issue:** [duplication, drift, or missing abstraction]
-**Evidence:** [parallel implementations/files/symbols; why they are behavior-identical or intentionally divergent]
-**Impact:** [drift risk, maintenance cost, boundary confusion, bug risk, performance impact]
-**Recommendation:** [shared abstraction, deletion, relocation, or documented divergence]
-**Validation:** [tests/checks/grep confirmations needed]
-**Considered and rejected:** [similar candidates checked and refuted]
+**Evidence:** [live references showing duplication, drift, dead code, confusing control flow, or hot-path cost]
+**Recommendation:** [behavior-preserving simplification, merge, or deletion; no public API changes unless approved]
+**Validation:** [focused tests/checks/grep confirmations needed]
+**Considered and rejected:** [nearby candidates checked and refuted]
 
 ### Security
 

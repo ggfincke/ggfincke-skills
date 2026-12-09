@@ -10,16 +10,15 @@ The spine: every stage reads from and writes to the SAME audit document - not a 
 
 Choose by how many lenses the work needs:
 
-- Multi-lens / "the works" / everything-at-once -> `mega-review`. Orchestrates bug-hunt, simplification, consolidation, security, test-gap, and performance together, dedupes across lenses, emits one mega audit doc. Also the right call for a scoped 2+ lens pass (e.g. bugs + security + tests). It runs this verify/dedupe loop within a single session; this workflow is the across-session form.
-- Same thing minus security -> `mega-review`, core profile. Bug-hunt, simplification, consolidation, test-gaps, and performance only, security explicitly out of scope and its reference never opened - for when security is handled elsewhere or the security lens would blow the budget. Same doc shape and same downstream loop.
-- Many-file dedupe / merge / drift / refactor-across-files -> `consolidation-audit`. Maps the codebase, verifies/refutes each candidate, groups survivors.
-- Boundaries / layering / dependency direction / where code should live -> `architecture-review`. Emits a target architecture + migration plan, not a duplication list; when the problem is duplication first, that's `consolidation-audit`.
+- Multi-lens / "the works" / everything-at-once -> `mega-review`. Orchestrates bug-hunt, simplification & consolidation, security, test-gap, and performance together, dedupes across lenses, emits one mega audit doc. Also the right call for a scoped 2+ lens pass (e.g. bugs + security + tests). It runs this verify/dedupe loop within a single session; this workflow is the across-session form.
+- Same thing minus security -> `mega-review`, core profile. Bug-hunt, simplification & consolidation, test-gaps, and performance only, security explicitly out of scope and its reference never opened - for when security is handled elsewhere or the security lens would blow the budget. Same doc shape and same downstream loop.
+- Boundaries / layering / dependency direction / where code should live -> `architecture-review`. Emits a target architecture + migration plan, not a duplication list; when the problem is cleanup, overengineering, or duplication first, that's `simplification-review`.
 - One focused lens -> that lens's own skill, which owns its audit:
-  - simplify / local cleanup / narrow reuse pass -> `simplification-review`
+  - simplify / local cleanup / dead code / cross-file dedupe & consolidation / overengineering -> `simplification-review`
   - vulnerabilities / authz / injection / secrets / harden -> `security-remediation`
   - missing tests / test gaps / is this covered -> `test-audit`, gaps mode
   - too many tests / redundant, brittle, over-mocked, coverage-filler tests / what to delete -> `test-audit`, prune mode. The inverse of gaps mode; one mode per pass, and neither answers the other's direction.
-  - README / docs / CHANGELOG stale vs the code -> `docs-freshness-audit`. Docs-vs-code drift only; code-vs-code drift is `consolidation-audit`, and internal `AGENTS.md`/`CLAUDE.md` are out of its scope.
+  - README / docs / CHANGELOG stale vs the code -> `docs-freshness-audit`. Docs-vs-code drift only; code-vs-code drift is `simplification-review`, and internal `AGENTS.md`/`CLAUDE.md` are out of its scope.
 
 Output in every case: ONE read-only audit doc w/ grouped findings + risk sequencing. That doc is the hand-off artifact for the rest of the loop.
 
@@ -29,7 +28,7 @@ The audit stays read-only until Garrett approves the relevant action groups. App
 
 ### 3. Implement - carry out approved groups
 
-For a small approved set, work the groups one at a time in the session. For a larger one, hand the approved group IDs to `fan-out`; it turns independent groups into parallel worktree units, keeps coupled groups in one unit, shows the unit plan for approval, and writes status back into the audit doc as each unit closes - marking groups done, recording PR links and deviations. The doc is now mutating, and its statuses are the truth of how far the work got - which matters most when the work pauses here and resumes a session later.
+For a small approved set, work the groups one at a time in the session. For a larger one, hand the approved group IDs to `fan-out` (`worktrees` or `prs` if you want isolated branches) so independent groups run in parallel while coupled groups stay together, keeping the audit doc updated as each unit closes.
 
 ```
 /fan-out   # hand it the approved group IDs

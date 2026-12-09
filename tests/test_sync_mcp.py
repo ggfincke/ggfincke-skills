@@ -70,7 +70,7 @@ def seed_claude_document(home: Path) -> None:
 		json.dumps(
 			{
 				"numStartups": 7,
-				"mcpServers": {"worker-broker": {"command": "node", "args": ["x"]}},
+				"mcpServers": {"foreign-local": {"command": "node", "args": ["x"]}},
 			},
 			indent=2,
 		)
@@ -288,7 +288,7 @@ class CliEndToEnd(unittest.TestCase):
 		claude_doc = json.loads(raw)
 		self.assertEqual(claude_doc["numStartups"], 7)
 		self.assertEqual(
-			claude_doc["mcpServers"]["worker-broker"], {"command": "node", "args": ["x"]}
+			claude_doc["mcpServers"]["foreign-local"], {"command": "node", "args": ["x"]}
 		)
 		self.assertEqual(claude_doc["mcpServers"]["figma"], {"type": "http", "url": FIGMA_URL})
 		self.assertTrue(raw.startswith('{\n  "numStartups"'))

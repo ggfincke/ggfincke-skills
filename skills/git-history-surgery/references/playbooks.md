@@ -1,6 +1,6 @@
 # Git History Surgery - Playbooks
 
-Use these recipes after `SKILL.md` orientation and backup. Replace placeholders literally; do not paste commands with angle brackets.
+Use these recipes after `SKILL.md` orientation and recording the pre-rewrite OID. Replace placeholders literally; do not paste commands with angle brackets.
 
 ## Contents
 
@@ -24,19 +24,18 @@ Use these recipes after `SKILL.md` orientation and backup. Replace placeholders 
 - `BASE` is the parent commit or base branch that should remain unchanged.
 - `OLD` is the commit being split, dropped, or moved.
 - `NEW_BRANCH` is the destination branch.
-- `BACKUP` is the local backup ref created before rewriting.
+- `PRE_TAG` is an optional temporary lightweight tag at the pre-rewrite `HEAD` OID (deleted once the rewrite is verified; do not leave `backup/*` branches).
 - For an approved publication, record the exact push URL, full destination ref, and full remote OID before rewriting. Resolve all configured push URLs and select the one authorized destination; do not assume the fetch URL is the push destination. Use the exact matching `git ls-remote --exit-code` result for that destination/ref, and stop if it is absent or ambiguous. Keep the approved OID unchanged across later fetches. Do not copy credential-bearing URLs into logs or reports.
 
-Before any playbook:
+Before any multi-commit playbook, record the pre-rewrite OID (and optionally pin a temporary tag deleted after verification):
 
 ```bash
-branch="$(git branch --show-current)"
-stamp="$(date +%Y%m%d-%H%M%S)"
-backup_branch="backup/${branch:-detached}-before-history-surgery-${stamp}"
-git branch "$backup_branch" HEAD
+pre_oid="$(git rev-parse HEAD)"
+pre_tag="pre-rewrite-$(git rev-parse --short HEAD)"
+git tag "$pre_tag" "$pre_oid"
 ```
 
-If `branch` is empty, include the short SHA in the backup name instead of relying on `detached`.
+After verifying the rewritten branch, delete the temporary tag: `git tag -d "$pre_tag"`.
 
 ## Amend The Latest Commit
 
@@ -121,7 +120,7 @@ git commit -m "Second split commit"
 git rebase --continue
 ```
 
-If later commits depend on files from `OLD`, conflicts can be legitimate. Resolve only the requested scope. If the todo edit does not stop at the intended commit, abort immediately and use the backup ref to re-plan.
+If later commits depend on files from `OLD`, conflicts can be legitimate. Resolve only the requested scope. If the todo edit does not stop at the intended commit, abort immediately and use the recorded pre-rewrite OID to re-plan.
 
 ## Drop A Commit
 
@@ -259,22 +258,22 @@ git push --force
 
 ## Recover From A Bad Rewrite
 
-Prefer the backup ref:
+Use the recorded pre-rewrite OID (or temporary tag):
 
 ```bash
-git log --oneline --decorate --graph BACKUP -n 10
-git branch recovery/from-backup BACKUP
+git log --oneline --decorate --graph PRE_OID -n 10
+git branch recovery/pre-rewrite PRE_OID
 ```
 
 If the active branch should be restored:
 
 ```bash
-git reset --hard BACKUP
+git reset --hard PRE_OID
 ```
 
 Only reset after confirming that restoring the branch is the intended outcome.
 
-Without a backup ref:
+Without a recorded OID:
 
 ```bash
 git reflog --date=iso

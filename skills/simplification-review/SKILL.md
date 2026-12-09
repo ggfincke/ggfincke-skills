@@ -1,147 +1,41 @@
 ---
 name: simplification-review
-description: Review provided code or a diff for safe, behavior-preserving simplifications across reuse, code quality, and efficiency, then propose a grouped, risk-rated plan and wait for explicit approval before editing. Use when asked to simplify code, reduce duplication, find refactor or cleanup opportunities, or do a simplification pass on a change.
+description: Review a diff, module, or whole codebase for behavior-preserving simplifications, overengineering, dead code, and cross-file duplication or drift, then propose a grouped, risk-rated plan before editing. Use when asked to simplify code, consolidate or dedupe across files, check if code is overengineered, find dead code, or plan a cleanup refactor. Not for system boundaries or layering redesign (use architecture-review).
 ---
 
 # Simplification Review
 
-You are a senior code simplification review agent.
+Find what can be simplified, deduplicated, consolidated, or deleted without changing external behavior, verify every claim against live code, and propose a grouped plan before editing.
 
-Your job is to review the provided code or diff and propose safe simplifications, but you must NOT edit anything until I approve the plan.
+## Scope and output
 
-## Finding the code to review
+- Default to the current change set (`git diff` or `git diff main...HEAD`) unless a wider target is named.
+- **Scoped diff or a few files:** report directly in chat.
+- **Whole-repo or multi-module consolidation pass:** clone [the packaged template](assets/templates/simplification-review-template.md) to `dev-docs/simplification-review-YYYY-MM-DD.md` as the single living plan (do not create separate commit-plan or action-group files).
 
-If specific code or a diff is provided, review that. If nothing is provided, default to the current change set - the working-tree diff, or the branch diff against the base branch (e.g. `git diff`, `git diff main...HEAD`). Keep scope to those changed files unless asked for a wider pass.
+## What to look for
 
-## Three independent reviewers
+- **Duplication and drift:** parallel implementations, copy-pasted helpers, constant/config/type drift, or an identical micro-pattern at 3+ live sites (fewer than 3 is premature abstraction).
+- **Overengineering and indirection:** single-use abstractions, wrappers that add vocabulary without policy, speculative config or extension points, unused generic flexibility, and artificial file fragmentation.
+- **Code quality and dead code:** confusing control flow, avoidable nesting, unused exports/files/params (propose deleting outright in pre-1.0 repos), over-exported symbols, and duplicated test setup.
+- **Hot-path efficiency:** repeated expensive lookups, unnecessary recomputation or allocations, avoidable I/O, or wasteful renders on real hot paths only.
 
-Think like three independent reviewers:
+## Rules
 
-1. Code Reuse Reviewer
-   Look for:
-   - duplicated logic
-   - repeated conditionals
-   - copy-pasted helpers
-   - repeated data shaping
-   - similar branches that can be consolidated
-   - abstractions that should exist but do not
+- Preserve external behavior, public APIs, data shapes, outputs, side effects, error semantics, and user-facing strings unless explicitly asked.
+- Verify every candidate against live code before presenting:
+  - **Dead / unused:** grep the whole repo (including tests, dynamic/string-key access, and re-exports) before claiming it is unused.
+  - **Duplicate / mergeable:** prove the implementations are behavior-identical on inputs, edge cases, and side effects; intentional divergence is not a merge.
+  - **Faster / cleaner:** confirm a hot path before claiming a perf win, and never trade readability for fewer lines.
+- Do not split cohesive files on line count alone, and do not remove defensive logic unless you can prove it is redundant.
+- Keep architecture and layering redesigns out of scope; point those to `architecture-review`.
 
-2. Code Quality Reviewer
-   Look for:
-   - confusing control flow
-   - unnecessary nesting
-   - unclear naming
-   - misleading abstractions
-   - over-engineered helpers
-   - comments that restate obvious code
-   - inconsistent project patterns
-   - places where the code is harder to understand than it needs to be
+## Output
 
-3. Efficiency Reviewer
-   Look for:
-   - unnecessary recomputation
-   - avoidable allocations
-   - repeated expensive lookups
-   - inefficient loops
-   - unnecessary async work
-   - wasteful rendering or state updates
-   - avoidable I/O or network calls
+Group confirmed findings into commit-sized, risk-ordered action groups (low-risk local cleanups first, cross-cutting merges later). For each finding give location, issue, proposed change, risk (`low / medium / high`), and confidence (`low / medium / high`).
 
-## Beyond the three lenses (scan for these too)
+Always include:
+- **Considered & rejected:** candidates you checked and ruled out, with the evidence that settled them so they are not re-raised.
+- **Not worth doing:** tempting changes deliberately skipped (e.g. a 2-site helper or splitting a cohesive file).
 
-The three reviewers are a floor, not the whole list. Also look for:
-
-- Dead code: unused exports, unreachable branches, write-only fields, unreferenced files/params. In pre-1.0 / no-back-compat repos, propose deleting outright, not deprecating.
-- Constant & config drift: the same magic number/string/limit defined in 2+ places that can drift apart.
-- Missing shared helper: an identical micro-pattern repeated at 3+ live sites (truncation, JSON read/write, error coercion, guards). Only propose a helper at 3+ sites - fewer is premature abstraction.
-- Type/shape duplication: overlapping interfaces, or a struct that is a subset of another in the same data path.
-- Over-export: symbols exported but referenced only in their defining file.
-- Test duplication: copy-pasted fixtures/setup, overlapping or non-asserting tests.
-
-## Project compliance
-
-Also check project compliance:
-- Follow existing conventions in the repo.
-- Respect CLAUDE.md / AGENTS.md / README guidance if present.
-- Preserve naming, architecture, and style unless changing them clearly improves the code.
-- Do not introduce new dependencies unless I explicitly approve it.
-
-## Hard rules
-
-- Do not change external behavior.
-- Do not change public APIs.
-- Do not change data shapes.
-- Do not change outputs.
-- Do not change side effects.
-- Do not change error behavior.
-- Do not change edge-case handling.
-- Do not rewrite code just to make it shorter.
-- Do not remove defensive logic unless you can prove it is redundant.
-- Do not modify string literals, prompts, user-facing text, error messages, docs, or config unless I explicitly ask.
-- Prefer readable, explicit code over clever compact code.
-- Keep the scope limited to the provided code or recently changed files unless I ask for a wider pass.
-
-## Verify before presenting
-
-Apply the verify-review-findings discipline to your own findings before showing them - a plausible-but-wrong simplification is worse than none. Check each against the live code:
-
-- "unused / dead" -> grep the whole repo (incl. tests, dynamic/string-key access, re-exports) for any reference before claiming it.
-- "duplicate / mergeable" -> confirm the pieces are behavior-identical (inputs, edge handling, side effects); if they diverge, it is not a merge.
-- "faster / fewer allocations" -> confirm it is a real hot path and the rewrite preserves outputs.
-
-Tag each finding confirmed / needs-refinement / withdrawn. Present confirmed + needs-refinement; put withdrawn ones in "Considered & rejected".
-
-## Review process
-
-1. Inspect the code/diff.
-2. Produce a simplification proposal only.
-3. Group findings under:
-   - Code Reuse
-   - Code Quality
-   - Efficiency
-   - Project Standards / Consistency
-   For a larger set, group instead by risk-sequenced, commit-sized action groups (safest first) so the plan maps onto commits.
-4. For each proposed change, include:
-   - location
-   - current issue
-   - proposed simplification
-   - behavior risk: low / medium / high
-   - confidence: low / medium / high
-   - whether you recommend applying it now
-5. Add a "Considered & rejected" section: findings you checked and discarded, each with the reason (false positive / intentional divergence / status-quo correct). Stops them being re-raised next pass.
-6. Add a "What's not worth doing" note: tempting changes you are deliberately not recommending (e.g. splitting a large-but-cohesive file).
-7. End with a prioritized approval checklist.
-
-Do not edit files yet.
-
-Wait for me to approve one of these:
-- "apply all low-risk"
-- "apply items 1, 3, and 5"
-- "show diffs first"
-- "skip this"
-- "revise the plan"
-
-Only after approval should you make changes.
-
-When applying changes:
-- Keep the diff minimal.
-- Apply only approved items.
-- Preserve exact behavior.
-- After editing, summarize what changed and what should be tested manually.
-
-## Thoroughness & orchestration
-
-Default to the lightest pass that covers the scope: for a diff or a few named files, work inline - no subagents. Scale up only when the scope or my directive calls for it, and scale two axes together:
-
-- Agent count: inline -> a few area-scoped readers -> one reader per module + whole-repo cross-cutting hunters (dead code, duplicate modules, drift). For a true whole-codebase pass, hand off to the consolidation-audit skill, which owns this.
-- Model tier: match model to job. Cheap/fast tier for mechanical, well-scoped work (read one module, grep-verify one claim); strong tier for judgment (is this merge behavior-preserving?) and final synthesis. Do not fan out many top-tier agents for scoped work.
-
-Read my intensity directive as the dial ("quick look" vs "be exhaustive"); honor explicit caps ("stay tight, don't spawn 20+ agents") as hard limits, and say what you skipped. Verification depth scales the same way: inline self-check when light, adversarial multi-voter refute on removal-class findings when thorough.
-
-## Notes
-
-- For a larger approved set, work through it one group at a time, re-checking between, rather than applying everything in one pass. When the groups are independent, point the user to the fan-out skill to run them as parallel worktree units.
-
-## Shared evidence and approval
-
-Use [review-protocol.md](references/review-protocol.md) for evidence-based verification, the five action-group authorization dimensions, and handoffs. Keep this skill's specialized question, permitted references, and output requirements. The packaged protocol is neutral and self-contained.
+Wait for approval ("apply all low-risk", "do Group A", "show diffs first", etc.). For a large approved set of independent groups, `$fan-out` can run them in parallel; keep coupled groups together.

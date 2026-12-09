@@ -212,11 +212,11 @@ Run Python/Pillow through the seed venv: `uv run --project scripts/seed_pipeline
 
 ## Dedicated artifact handoff
 
-Use [the artifact workflow](references/artifact-workflow.md) for task-local receipts, source inventory reuse, and isolated-workspace materialization. The [materialization helper](scripts/materialize-inputs.py) copies only declared hash-verified inputs; the [receipt template](assets/artifact-receipt.template.json) records media, counts, provenance, recovery, and visual QC without changing application manifests. Ignored artifact files are outside broker Git-patch acceptance.
+Use [the artifact workflow](references/artifact-workflow.md) for task-local receipts, source inventory reuse, and isolated-workspace materialization. The [materialization helper](scripts/materialize-inputs.py) copies only declared hash-verified inputs; the [receipt template](assets/artifact-receipt.template.json) records media, counts, provenance, recovery, and visual QC without changing application manifests.
 
 ## Execution and reconciliation
 
-1. Inspect the current host capabilities. Use native subagents when available and authorized, or execute sequentially. Generic subagent permission does not activate the opt-in `orchestrate` broker workflow. Do not invent a Workflow tool or translate its API directly into another tool's arguments.
+1. Inspect the current host capabilities. Use native subagents when available and authorized, or execute sequentially. Do not invent a Workflow tool or translate its API directly into another tool's arguments.
 2. Assign exact template/item identities, owned output paths, media boundaries, source/QC requirements, and expected result fields. Choose models only through the host's approved mechanism; omission means its existing default, not a hidden provider preference. Cover sourcing may write only its run-owned candidates; cover verification is read-only.
 3. Keep one result row per requested template and roster item, including failed, missing, duplicate, or invalid results. Reconcile requested = succeeded + failed + pending before authoring manifests. A roster failure leaves its item count unknown, not zero-success. Record unexpected result IDs separately instead of silently accepting or discarding them.
 4. Treat model scores and worker claims as advisory. Verify saved files and inspect the montage/surface previews. Retry only failed owned work after checking existing outputs; a resumed run is not assumed free, cached, or supported.
