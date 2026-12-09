@@ -117,7 +117,6 @@ The small task-authority guard in `working-conventions` also has a generated Cur
 | Work | Maintained owner |
 | --- | --- |
 | Exact requisition, grounded application draft, human submission handoff | [`application-preparation`](skills/application-preparation/SKILL.md); browser/document skills retain tool ownership |
-| Project/disk inventory, approved reversible cleanup, unfamiliar executable inspection | [`workspace-cleanup`](skills/workspace-cleanup/SKILL.md); Git branch deletion stays in `branch-sweep` |
 | Vendor instructions that exceed task authority or assume unavailable tools | [`working-conventions`](skills/working-conventions/references/vendor-boundaries.md); technical fixes stay with the vendor owner |
 
 Review and implementation remain separate scopes. Managed plugin caches are not canonical editable sources; a prepared patch is not an installed vendor update. Do not promote project-only skills or historical memory recipes into global skills simply to remove duplicate-looking names.
