@@ -1,16 +1,13 @@
 # tests/test_repository_doctor.py
-# protect read-only diagnostics from malformed receipts, ambiguous launchers, and misleading probe results
+# protect read-only diagnostics from malformed receipts and duplicate discovery names
 
 from __future__ import annotations
 
 import hashlib
 import json
-import os
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 import support
 
@@ -91,68 +88,6 @@ class RepositoryDoctorTests(unittest.TestCase):
 					self.assertTrue(report["generation_issues"])
 			(root / doctor.skill_deployment.GENERATION_FILE).write_text("{", encoding="utf-8")
 			self.assertEqual(doctor.inspect_root(root, sources)["generation_status"], "drift")
-
-	def test_launcher_requires_exact_registration_and_redacts_configured_secrets(self) -> None:
-		with tempfile.TemporaryDirectory() as temporary:
-			root = Path(temporary)
-			bin_dir = root / "bin"
-			bin_dir.mkdir()
-			node = bin_dir / "node"
-			node.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
-			node.chmod(0o755)
-			dist = root / "tools/worker-broker/dist/src"
-			dist.mkdir(parents=True)
-			server = dist / "server.js"
-			server.touch()
-			(dist / "cli.js").touch()
-			config = root / ".claude.json"
-			registration = {
-				"command": "node",
-				"args": [str(server)],
-				"env": {
-					"PATH": str(bin_dir),
-					"PRIVATE_AUTH": "do-not-expose",
-					"WORKER_BROKER_HOME": "/fixture-state",
-				},
-			}
-			with (
-				mock.patch.object(doctor.tooling_paths, "claude_state_path", return_value=config),
-				mock.patch.object(doctor.tooling_paths, "resolve_home", return_value=root),
-				mock.patch.dict(os.environ, {"PATH": str(bin_dir)}),
-			):
-				config.write_text(json.dumps({"mcpServers": {"worker-broker": registration}}))
-				launcher, environment, receipts = doctor.broker_launcher(root)
-				self.assertEqual(launcher, [str(node), str(dist / "cli.js")])
-				self.assertEqual(environment["WORKER_BROKER_HOME"], "/fixture-state")
-				self.assertNotIn("PRIVATE_AUTH", environment)
-				self.assertNotIn("do-not-expose", json.dumps(receipts))
-				self.assertTrue(receipts[0]["selected"])
-				registration["args"] = ["--eval", "process.exit(0)", str(server)]
-				config.write_text(json.dumps({"mcpServers": {"worker-broker": registration}}))
-				_, _, receipts = doctor.broker_launcher(root)
-				self.assertEqual(receipts[0]["status"], "unverified")
-				self.assertFalse(receipts[0]["source_matches"])
-				config.write_text(json.dumps({"mcpServers": []}))
-				(root / "config.toml").write_text("mcp_servers = []\n", encoding="utf-8")
-				self.assertIsNotNone(doctor.broker_launcher(root)[0])
-
-	def test_broker_diagnostics_report_timeouts_and_invalid_output_without_smoke(self) -> None:
-		launcher = ["fixture-node", "fixture-cli"]
-		with mock.patch.object(doctor.subprocess, "run") as run:
-			run.return_value = subprocess.CompletedProcess([], 0, '{"providers": []}', "secret")
-			self.assertEqual(doctor.run_broker_diagnostics(launcher, {})["status"], "ok")
-			self.assertNotIn("--smoke", run.call_args.args[0])
-			run.return_value = subprocess.CompletedProcess([], 0, "[]", "secret")
-			self.assertEqual(
-				doctor.run_broker_diagnostics(launcher, {})["status"], "invalid_output"
-			)
-			run.side_effect = subprocess.TimeoutExpired([], 90, output="secret", stderr="secret")
-			report = doctor.run_broker_diagnostics(launcher, {})
-			self.assertEqual(report["status"], "timeout")
-			self.assertEqual(report["timeout_seconds"], 90)
-			self.assertNotIn("secret", json.dumps(report))
-			run.side_effect = FileNotFoundError()
-			self.assertEqual(doctor.run_broker_diagnostics(launcher, {})["status"], "unavailable")
 
 
 if __name__ == "__main__":

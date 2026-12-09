@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
 # scripts/doctor.py
-# inspect skill discovery, deployment drift, and configured broker launchers without repairing them
+# inspect skill discovery and deployment drift without repairing them
 
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-import os
-import shutil
-import subprocess
 from pathlib import Path
 
 import always_on
@@ -18,7 +15,6 @@ import skill_inventory
 import tooling_paths
 
 ROOT = Path(__file__).resolve().parents[1]
-PROVIDERS = ("codex", "claude", "cursor", "coral", "agy")
 
 
 def read_json_status(path: Path) -> tuple[dict, str]:
@@ -189,123 +185,6 @@ def inspect_root(root: Path, sources: Path) -> dict:
 	}
 
 
-def broker_launcher(repo: Path = ROOT) -> tuple[list[str] | None, dict[str, str], list[dict]]:
-	registrations = []
-	claude_servers = read_json(tooling_paths.claude_state_path()).get("mcpServers")
-	claude = claude_servers.get("worker-broker") if isinstance(claude_servers, dict) else None
-	if isinstance(claude, dict):
-		registrations.append(("claude", claude))
-	try:
-		import tomllib
-
-		with (tooling_paths.resolve_home("codex") / "config.toml").open("rb") as file:
-			codex_servers = tomllib.load(file).get("mcp_servers")
-			codex = codex_servers.get("worker-broker") if isinstance(codex_servers, dict) else None
-		if isinstance(codex, dict):
-			registrations.append(("codex", codex))
-	except (ImportError, OSError, ValueError):
-		pass
-	server = repo / "tools/worker-broker/dist/src/server.js"
-	cli = repo / "tools/worker-broker/dist/src/cli.js"
-	receipts = []
-	chosen = None
-	chosen_env = dict(os.environ)
-	# provider binaries and models come from the broker config file, not registration env
-	allowed_env = {"PATH", "WORKER_BROKER_HOME"}
-	registrations.sort(key=lambda item: item[0] != "codex")
-	for host, registration in registrations:
-		args = registration.get("args", [])
-		command = registration.get("command")
-		# arbitrary node flags or shell wrappers cannot be replayed as the same launcher
-		matches = False
-		try:
-			matches = (
-				isinstance(args, list)
-				and len(args) == 1
-				and isinstance(args[0], str)
-				and Path(args[0]).is_absolute()
-				and Path(args[0]).resolve() == server.resolve()
-				and server.is_file()
-			)
-		except (OSError, ValueError, RuntimeError):
-			pass
-		environment = dict(os.environ)
-		configured_env = registration.get("env", {})
-		if isinstance(configured_env, dict):
-			environment.update(
-				{
-					key: value
-					for key, value in configured_env.items()
-					if key in allowed_env and isinstance(value, str)
-				}
-			)
-		try:
-			binary = (
-				shutil.which(command, path=environment.get("PATH"))
-				if isinstance(command, str)
-				else None
-			)
-		except (OSError, ValueError):
-			binary = None
-		valid = (
-			matches
-			and binary is not None
-			and Path(binary).name in ("node", "nodejs")
-			and cli.is_file()
-		)
-		receipts.append(
-			{
-				"host": host,
-				"status": "usable" if valid else "unverified",
-				"source_matches": matches,
-				"selected": valid and chosen is None,
-			}
-		)
-		if valid and chosen is None:
-			chosen = [binary, str(cli)]
-			chosen_env = environment
-	if chosen is None and cli.is_file():
-		node = shutil.which("node")
-		if node:
-			chosen = [node, str(cli)]
-	return chosen, chosen_env, receipts
-
-
-def run_broker_diagnostics(
-	launcher: list[str],
-	environment: dict[str, str],
-	*,
-	smoke: bool = False,
-	provider: str | None = None,
-) -> dict:
-	command = [*launcher, "doctor", "--json"]
-	if smoke:
-		command.append("--smoke")
-	if provider:
-		command.extend(["--provider", provider])
-	timeout = 330 if smoke else 90
-	try:
-		result = subprocess.run(
-			command,
-			capture_output=True,
-			text=True,
-			env=environment,
-			timeout=timeout,
-		)
-		if result.returncode != 0:
-			return {"status": "failed", "exit_code": result.returncode, "launcher": launcher}
-		report = json.loads(result.stdout)
-		if not isinstance(report, dict):
-			raise ValueError("broker report is not an object")
-		return {"status": "ok", "launcher": launcher, "report": report}
-	except subprocess.TimeoutExpired:
-		return {"status": "timeout", "timeout_seconds": timeout, "launcher": launcher}
-	except OSError:
-		return {"status": "unavailable", "launcher": launcher}
-	except ValueError:
-		return {"status": "invalid_output", "launcher": launcher}
-
-
 def inspect_instructions(agent: str) -> dict:
 	path = tooling_paths.instruction_path(agent)
 	try:
@@ -329,16 +208,12 @@ def inspect_instructions(agent: str) -> dict:
 
 def main() -> int:
 	parser = argparse.ArgumentParser(
-		description="Inspect local skill and broker configuration without changing it."
+		description="Inspect local skill installations and instruction files without changing them."
 	)
 	parser.add_argument("--target", action="append", choices=("agents", "claude", "agy"))
 	parser.add_argument("--project", type=Path)
 	parser.add_argument("--project-repo")
 	parser.add_argument("--json", action="store_true")
-	parser.add_argument(
-		"--smoke", action="store_true", help="Run bounded native probes in disposable fixtures."
-	)
-	parser.add_argument("--provider", choices=PROVIDERS)
 	args = parser.parse_args()
 	targets = args.target or ["agents", "claude", "agy"]
 	sources = ROOT / "skills"
@@ -377,35 +252,11 @@ def main() -> int:
 			if row.get("discovery_name") and row["discovery_name"] in agents_names
 		}
 	)
-	launcher, environment, registrations = broker_launcher()
-	broker = {"status": "unavailable", "registrations": registrations}
-	if launcher:
-		broker.update(
-			run_broker_diagnostics(launcher, environment, smoke=args.smoke, provider=args.provider)
-		)
-	state = Path(
-		environment.get(
-			"WORKER_BROKER_HOME",
-			Path(environment.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "worker-broker",
-		)
-	)
-	identity = read_json(state / "daemon.json")
-	built = read_json(ROOT / "tools/worker-broker/dist/build-id.json")
-	broker["daemon_build"] = identity.get("build_id")
-	broker["built_id"] = built.get("build_id")
-	broker["build_compatibility"] = (
-		"no_daemon_record"
-		if not identity
-		else "matching_record"
-		if isinstance(built.get("build_id"), str) and identity.get("build_id") == built["build_id"]
-		else "different_or_unverified"
-	)
 	report = {
 		"schema_version": 1,
 		"installations": installations,
 		"instructions": instructions,
 		"legacy_codex_duplicates": legacy_names,
-		"broker": broker,
 	}
 	print(json.dumps(report, indent=2 if not args.json else None))
 	return 0

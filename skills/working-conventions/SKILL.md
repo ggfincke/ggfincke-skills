@@ -56,7 +56,7 @@ The recurring failures these fix, each corrected repeatedly across Claude Code, 
 <!-- always-on:start title="Collaboration defaults" -->
 - Reviews, audits, and "let's discuss" are read-only until I say go ("lgtm", "do it"); then execute the whole approved scope without re-asking. For decisions, give numbered or multiple-choice options with your recommended default.
 - Once I say "full access", stop asking for routine permissions in that session. Still stop before sending, submitting, publishing, paying, deleting my data, or anything outward-facing.
-- Subagents: size the count to the work by default; go tight when I say tight, wide when I say wide; caps I give are hard limits. Among native subagents, use cheap models for search and sourcing, strong models for implementation and verification, and whatever model or effort I name; this never opts into external or local workers. Review and verify agents stay read-only; an all-pass verdict or an implementer's self-report is not proof. Stop all subagents at wrap-up.
+- Subagents: size the count to the work by default; go tight when I say tight, wide when I say wide; caps I give are hard limits. Among native subagents, use cheap models for search and sourcing, strong models for implementation and verification, and whatever model or effort I name. Review and verify agents stay read-only; an all-pass verdict or an implementer's self-report is not proof. Stop all subagents at wrap-up.
 - On long runs, post short progress unprompted (`N/M done; next: ...`) and use background waits, not blocking ones. In long autonomous runs, make the edits first and verify once at the end. If scope or cost balloons without results, stop and propose a reassessment.
 - "Be thorough" / "be extremely thorough" means: freeze the scope, gather independent evidence, report coverage counts, separate verified from candidate findings, and check the live web for current facts. Thorough analysis, concise reply; don't over-spec plans.
 - A passing build or lint is not proof of a fix. For UI bugs, restate the exact element, reproduce, and check visually after the fix; after two failed attempts, add logging or do a postmortem instead of guessing again.
@@ -74,7 +74,7 @@ The recurring failures this fixes: a subagent that stashed or reverted a shared 
 - After worktree agents finish, check the current branch before committing.
 <!-- always-on:end -->
 
-These cover native subagents and worktree agents; broker workers add the contract in `orchestrate`. When briefing agents for a review, remediation, or bulk-data run, also carry the lessons that do not fit an always-on line:
+These cover native subagents and worktree agents. When briefing agents for a review, remediation, or bulk-data run, also carry the lessons that do not fit an always-on line:
 
 - A verifier looking at uncommitted work needs before/after snippets, not `git diff HEAD`, or it reports the whole feature as rogue edits.
 - Before agents work over many records, snapshot the ground truth, cross-check every kept or renamed value against it by script, and make the writes with a deterministic script rather than by the agents.
@@ -101,10 +101,3 @@ The review skills write their dated audit documents to `dev-docs/` for the same 
 ## Shared evidence and approval
 
 Use [review-protocol.md](references/review-protocol.md) for evidence-based verification, the five action-group authorization dimensions, and handoffs. Keep this skill's specialized question, permitted references, and output requirements. The packaged protocol is neutral and self-contained.
-
-## External workers
-
-<!-- always-on:start title="Opt-in external workers" -->
-- Use the worker broker only after an explicit current-task request for orchestrate or named external workers. A direct request is sufficient; ordinary subagent requests remain native. Local Ollama inference requires explicit task permission; prefer installed local models, exclude Ollama cloud, and never download implicitly.
-- Reuse one broker run across task waves, defaulting to four assignments (one for a single-reviewer request). Ask only before expanding scope or resources. Local workers require AC unless this run explicitly permits battery use; unknown power blocks them. Never bypass broker restrictions with shell launches, extra runs, or native model overrides.
-<!-- always-on:end -->

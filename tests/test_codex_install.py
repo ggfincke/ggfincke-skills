@@ -21,15 +21,15 @@ class CodexInstall(unittest.TestCase):
 			physical.write_text(
 				'# keep this comment\nmodel = "chosen"\n'
 				'[mcp_servers.foreign]\nurl = "https://example.invalid"\n'
-				'[mcp_servers.worker-broker]\ncommand = "/bin/node-missing"\nargs = ["old"]\n'
-				'[mcp_servers.worker-broker.env]\nWORKER_BROKER_HOME = "/private/state"\n',
+				'[mcp_servers.local-fixture]\ncommand = "/bin/node-missing"\nargs = ["old"]\n'
+				'[mcp_servers.local-fixture.env]\nSTALE_ENV = "/private/state"\n',
 				encoding="utf-8",
 			)
 			(home / "config.toml").symlink_to(physical)
 			server = mcp.LocalServer(
-				"worker-broker",
+				"local-fixture",
 				"fixture",
-				("node", "${REPO_ROOT}/broker.js"),
+				("node", "${REPO_ROOT}/server.js"),
 				(),
 				frozenset({"codex"}),
 			)
@@ -44,8 +44,8 @@ class CodexInstall(unittest.TestCase):
 				"https://example.invalid",
 			]:
 				self.assertIn(retained, after)
-			self.assertNotIn("WORKER_BROKER_HOME", after)
-			self.assertIn(str(support.SCRIPTS_DIR.parent / "broker.js"), after)
+			self.assertNotIn("STALE_ENV", after)
+			self.assertIn(str(support.SCRIPTS_DIR.parent / "server.js"), after)
 			self.assertIsNone(
 				sync.build_tool_plan(
 					"codex", (server,), environ={"CODEX_HOME": directory}
@@ -69,19 +69,3 @@ class CodexInstall(unittest.TestCase):
 			report = sync.sync_transaction.apply_plan(sync.build_run_plan([plan]))
 			self.assertFalse(report.success)
 			self.assertEqual(config.read_text(), 'model = "concurrent"\n')
-
-	def test_antigravity_agent_installs_without_replacing_a_collision(self) -> None:
-		with tempfile.TemporaryDirectory() as directory:
-			target = Path(directory) / "agents"
-			agent = target / "ggfincke-worker-broker-readonly-v1.md"
-			arguments = ["--tool", "agy", "--target", str(target)]
-			first = support.run_script(support.SCRIPTS_DIR / "sync-agents.py", arguments)
-			self.assertEqual(first.returncode, 0, first.stderr)
-			self.assertTrue(agent.is_symlink())
-			second = support.run_script(support.SCRIPTS_DIR / "sync-agents.py", arguments)
-			self.assertEqual(second.returncode, 0, second.stderr)
-			agent.unlink()
-			agent.write_text("foreign definition", encoding="utf-8")
-			collision = support.run_script(support.SCRIPTS_DIR / "sync-agents.py", arguments)
-			self.assertNotEqual(collision.returncode, 0)
-			self.assertEqual(agent.read_text(), "foreign definition")

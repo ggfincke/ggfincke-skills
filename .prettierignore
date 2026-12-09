@@ -2,8 +2,7 @@
 **/dist/**
 package-lock.json
 
-# skill / agent / workflow / docs markdown stays hand-authored
-agents/
+# skill / workflow / docs markdown stays hand-authored
 prompts/
 workflows/
 docs/

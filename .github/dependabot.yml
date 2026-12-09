@@ -1,5 +1,5 @@
 # .github/dependabot.yml
-# keep GitHub Actions and both npm dependency trees current
+# keep GitHub Actions and root npm dependencies current
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -8,9 +8,5 @@ updates:
       interval: weekly
   - package-ecosystem: npm
     directory: /
-    schedule:
-      interval: weekly
-  - package-ecosystem: npm
-    directory: /tools/worker-broker
     schedule:
       interval: weekly

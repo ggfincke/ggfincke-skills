@@ -7,16 +7,13 @@ Personal AI coding skills, prompts, and workflows for working with local codebas
 This repo is the source of truth. Skills live here in a portable format, then get installed into the directories each agent discovers.
 
 - `skills/`: installable Agent Skills, one folder per skill.
-- `agents/`: canonical personal Claude custom-agent definitions.
 - `projects/<repo>/`: project-only skills installed into a single repo, never synced globally.
-- `tools/worker-broker/`: local stdio MCP broker for isolated native-harness workers.
 - `prompts/`: reusable prompts that are not ready to become skills yet.
 - `workflows/`: longer playbooks, checklists, and process notes.
 - [`workflows/review-chain.md`](workflows/review-chain.md): the audit -> approval -> implementation -> re-verification handoff.
 - `templates/skill/`: starter structure for a new portable skill.
 - `scripts/validate-skills.py`: validates local skill folders.
 - `scripts/sync-skills.py`: copies or symlinks skills into the shared Agents root, Claude Code, Antigravity CLI (agy), or a target project, and emits always-on rules into each agent's global instruction file.
-- `scripts/sync-agents.py`: copies or symlinks canonical Claude custom agents into `~/.claude/agents`.
 - `mcp/servers.json`: canonical registry of MCP servers, one entry per server with the tools it targets.
 - `scripts/sync-mcp.py`: merges that registry transactionally into OpenCode, Claude Code, and Codex native configs; see [`docs/mcp-lanes.md`](docs/mcp-lanes.md).
 - `scripts/always_on.py`, `scripts/skill_inventory.py`, `scripts/sync_transaction.py`, and `scripts/tooling_paths.py`: canonical seams for always-on extraction, skill inventory/validation, transactional sync, and external tooling paths.
@@ -38,14 +35,13 @@ Agent-specific behavior can be added later, but it should be explicit because it
 
 ## Quick Start
 
-Use Node.js 24+, Python 3.9+, and `uv` (or Ruff 0.17.5 already on `PATH`). Install the Python tooling and both Node dependency trees in a fresh checkout, then run the full repository gate:
+Use Node.js 24+, Python 3.9+, and `uv` (or Ruff 0.17.5 already on `PATH`). Install the Python and Node tooling in a fresh checkout, then run the full repository gate:
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-tooling.txt
 npm ci
-npm --prefix tools/worker-broker ci
-make check PYTHON=.venv/bin/python   # validation + generated outputs + tests + broker + format checks + audits
+make check PYTHON=.venv/bin/python   # validation + generated outputs + tests + format checks + audit
 ```
 
 The Python dependency preserves Codex TOML comments and local settings during MCP sync. Skill validation alone remains available with `python3 scripts/validate-skills.py` (or `make validate`).
@@ -60,19 +56,12 @@ Enable the pre-commit hook so staged JS/TS and root-formatter-owned Python files
 make install-hooks
 ```
 
-CI runs the full gate's skill validation, regression tests, worker-broker checks, and
-root format checks on every push and pull request (`.github/workflows/validate.yml`).
+CI runs the full gate's skill validation, regression tests, and root format checks on every push and pull request (`.github/workflows/validate.yml`).
 
 Install all skills into the personal Agents, Claude, and agy locations by symlink for active development. Codex discovers personal skills from the shared Agents location:
 
 ```bash
 python3 scripts/sync-skills.py --target agents --target claude --target agy --mode link
-```
-
-Install canonical Claude custom agents separately:
-
-```bash
-python3 scripts/sync-agents.py --mode link
 ```
 
 ## MCP Servers
@@ -84,41 +73,9 @@ MCP server registrations live in `mcp/servers.json` (one canonical entry per ser
 .venv/bin/python scripts/sync-mcp.py             # apply (or: make sync-mcp PYTHON=.venv/bin/python)
 ```
 
-The merge updates registry-owned server entries inside each tool's MCP section (`mcp` for OpenCode, `mcpServers` for Claude Code, `mcp_servers` for Codex). Codex and Claude Code retain unknown server fields (such as Claude's `timeout`) and a valid existing broker Node executable; Codex also keeps comments. The registry owns each registered server's environment, so stale bindings are dropped. Unrelated settings and foreign server entries are preserved. Re-runs with an unchanged registry are no-ops, and a malformed target config refuses the run. Registry semantics, schema rules, and the roadmap for Cursor/Claude Desktop targets live in [`docs/mcp-lanes.md`](docs/mcp-lanes.md).
+The merge updates registry-owned server entries inside each tool's MCP section (`mcp` for OpenCode, `mcpServers` for Claude Code, `mcp_servers` for Codex). Codex and Claude Code retain unknown server fields (such as Claude's `timeout`); Codex also keeps comments. The registry owns each registered server's environment, so stale bindings are dropped. Unrelated settings and foreign server entries are preserved. Re-runs with an unchanged registry are no-ops, and a malformed target config refuses the run. Registry semantics, schema rules, and the roadmap for Cursor/Claude Desktop targets live in [`docs/mcp-lanes.md`](docs/mcp-lanes.md).
 
 Remote servers authenticate per client on first use (`opencode mcp auth <server>`; Claude Code triggers OAuth on its first tool call).
-
-The worker broker is a Node 24+ package. Install and build it, then register its stdio server with Claude Code and Codex through the MCP sync:
-
-```bash
-npm --prefix tools/worker-broker ci
-npm --prefix tools/worker-broker run build
-.venv/bin/python scripts/sync-mcp.py --server worker-broker
-```
-
-The broker exposes native Codex, Cursor, Coral, Claude, and Antigravity workers. Set machine-local executable paths and default models in `~/.config/worker-broker/config.json` (`$XDG_CONFIG_HOME` honored), never in MCP registration env:
-
-```json
-{
-  "providers": {
-    "codex": { "binary": "/absolute/path/to/codex" },
-    "coral": { "binary": "/absolute/path/to/coral", "model": "qwen3.8:27b-mlx" }
-  },
-  "coral_host": "http://127.0.0.1:11434"
-}
-```
-
-Provider keys are `codex`, `cursor`, `coral`, `claude`, and `agy`, each with optional `binary` and `model`. A missing file uses built-in defaults; an invalid one fails loudly. Prefer absolute binary paths, since bare names resolve through whichever frontend's `PATH` loads the config. Every frontend hands its resolved config to the shared daemon, and a frontend whose config differs drains and replaces an idle daemon (or refuses with `config_mismatch` while workers are active), so edits take effect without restarting Claude Code or Codex. Cursor effort belongs in the Cursor model identifier rather than the broker's generic `effort` field. Coral rejects generic effort and nested-agent overrides. Claude forwards `low`, `medium`, `high`, `xhigh`, and `max`; `ultra` remains assignment metadata because the Claude CLI does not accept it.
-
-Claude Code is the orchestration UI. Worker jobs remain isolated broker records surfaced through MCP tool output and job artifacts; they do not appear as native Claude Code child conversations. T3 is not part of this setup.
-
-Launch the model-inheriting orchestrator after the `orchestrate` skill and `fable-orchestrator` agent are synced. The agent name is a workflow name and does not select Fable: `--model` chooses the Claude Code parent model. For example, start the lower-cost Haiku parent used for acceptance:
-
-```bash
-claude --model haiku --agent fable-orchestrator
-```
-
-The parent plans and integrates the change in the interactive Claude Code session. It starts native Codex, Cursor, Coral, or Claude jobs through `worker-broker`, follows their status with `list_workers` or `get_worker_status`, and retrieves terminal evidence with `get_worker_result`. The broker creates the isolated worktrees and owns lifecycle, scope validation, verification, and final patch capture.
 
 Install a specific skill into one Claude Code project:
 
@@ -186,9 +143,7 @@ Both commands accept `--check` for a non-mutating drift check. They do not insta
 
 ## Local doctor
 
-Run `python3 scripts/doctor.py --target agents --target claude` for read-only installation, duplicate-name, binary, MCP-registration, and build diagnostics. Use `--json` for machine-readable output. `--project /path --project-repo name` checks project skill discovery. No repair, build, daemon start, or model call occurs by default.
-
-The doctor resolves the registered broker Node/CLI pair before falling back to the built local CLI on the current Node runtime. Native flag support, requested restrictions, effective enforcement, and model observations remain distinct. To run one bounded disposable native protocol probe, explicitly add `--smoke --provider codex` (or claude, cursor, coral). A protocol pass is not a containment certificate; unavailable or unobserved controls stay unverified.
+Run `python3 scripts/doctor.py` for read-only installation, duplicate-name, and instruction-drift diagnostics across Agents/Codex, Claude, and agy. Use `--json` for machine-readable output. `--project /path --project-repo name` checks project skill discovery. No repair occurs by default.
 
 ## Deployment generations and local rollout
 
@@ -213,7 +168,3 @@ python3 scripts/sync-skills.py --project-repo tierlistbuilder --project /path/to
 After reviewing that target-specific plan, repeat without `--dry-run`. Follow the target's local exclude convention for both skill roots; the example does not install anything by itself. Fresh host sessions are needed to check discovery independently of files on disk.
 
 Use `make generate` to refresh compiled rule collections, packaged neutral review protocols, this repository's generated `AGENTS.md` region, and the Cursor guard asset. `make generated-check` verifies all four sources without writing. Repository instruction generation has a fixed local target and does not relax installer destination guards.
-
-## Explicit native behavioral checks
-
-The ordinary Python gate skips model execution. Run the curated native fixtures explicitly with `python3 scripts/check-native-behaviors.py --smoke --provider codex --output /absolute/task-owned/evidence` (or `--provider claude`). Repeat `--case NAME` to select cases. Each case has a two-minute bound and retains its fixture, native events, changed-file evidence, and verdict. The tests check reference reads, authorization boundaries, runtime behavior, and artifacts rather than matching response prose. Requested/observed model evidence and unavailable-provider outcomes remain explicit.

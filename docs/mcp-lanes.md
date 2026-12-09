@@ -5,7 +5,7 @@
 
 `mcp/servers.json` is the single source of truth for MCP server registrations.
 `scripts/sync-mcp.py` reads it, validates it, and transactionally merges it into
-each tool's native config file. Like skills and agents, edit here, run sync,
+each tool's native config file. Like skills, edit here, run sync,
 never hand-edit installed copies.
 
 ```bash
@@ -44,14 +44,14 @@ as documentation but are skipped by sync.
 Codex TOML sync uses the declared `requirements-tooling.txt` dependency. Install
 it in the repository virtual environment (`uv pip install --python .venv/bin/python
 -r requirements-tooling.txt`) and use `.venv/bin/python scripts/sync-mcp.py --tool
-codex --server worker-broker`. Run the full gate with `make check PYTHON=.venv/bin/python`.
+codex`. Run the full gate with `make check PYTHON=.venv/bin/python`.
 CI installs the same pinned dependency.
 
 ## Ownership semantics
 
 The merge is structural and surgical. Within a target's MCP section:
 
-- Names present in the registry are **owned**: added or updated on every sync. Codex and Claude Code merge owned fields (`command`, `args`, `env`, `url`), retaining unknown fields such as Claude's `timeout` and a valid existing broker Node executable; Codex also keeps comments. The registry owns `env` outright: a binding the registry does not declare is removed, so machine-local settings belong in each server's own config (the broker reads `~/.config/worker-broker/config.json`). The canonical broker script path uses `${REPO_ROOT}`, resolved to this checkout without shell expansion.
+- Names present in the registry are **owned**: added or updated on every sync. Codex and Claude Code merge owned fields (`command`, `args`, `env`, `url`), retaining unknown fields such as Claude's `timeout`; Codex also keeps comments. The registry owns `env` outright: a binding the registry does not declare is removed, so machine-local settings belong in each server's own config. Local command arguments may use `${REPO_ROOT}`, resolved to this checkout without shell expansion.
 - All other names are **foreign**: preserved byte-for-value in their original order.
 - Everything outside the MCP section (`provider`, `model`, `numStartups`, ...)
   is untouched.
@@ -113,8 +113,6 @@ sessions run.
   `api.figma.com/v1/oauth/mcp/register`; opencode is currently unlisted, so it
   cannot authenticate against the remote server. Authenticate inside Claude
   Code (`/mcp` -> figma) instead.
-- `worker-broker` -> Codex and Claude Code: the local broker MCP server, with no
-  registration env. Its provider binaries and models live in the broker config file.
 - `figma-local` -> opencode: the desktop Dev Mode MCP server
   (`http://127.0.0.1:3845/mcp`). No OAuth and no allowlist. Requires the Figma
   desktop app running with Dev Mode enabled and the MCP toggle turned on
@@ -129,14 +127,6 @@ prune) or re-extend its `tools` list.
 
 - Future targets: Cursor
   (`~/.cursor/mcp.json`), Claude Desktop (`~/Library/Application Support/
-  Claude/claude_desktop_config.json`). Codex and Claude Code worker-broker registrations are now canonical.
+  Claude/claude_desktop_config.json`).
 - Possible phase 3: an opt-in `--prune` backed by marker state if manual removal
   proves annoying in practice.
-
-## Broker agent installation
-
-`python3 scripts/sync-agents.py --tool agy` installs the canonical broker-only agent
-from `tools/worker-broker/agents` into `~/.gemini/config/agents`. It changes no
-Antigravity settings or credentials. Existing foreign definitions are not replaced.
-The broker refuses execution until native read-only and ambient-hook controls are
-verified; a present agent file alone does not enable the provider.

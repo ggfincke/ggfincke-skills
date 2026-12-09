@@ -83,7 +83,7 @@ Put constructor-level behavior on the class docstring rather than repeating it o
 - `references/wiring-recipe.md` - how to install enforcers, npm scripts, lint-staged, and CI in a target repo
 - `references/typescript.md` / `python.md` / `swift.md` - per-language specifics
 
-**Status in this repository (ggfincke-skills):** **adopted** for comments: root Prettier/ESLint, Python Ruff + comment checker, `make check` format gates, pre-commit lint-staged, and CI format jobs are wired. The Ruff shape rules gate `scripts/`, `projects/`, and the Python checker asset, with `tests/` exempt. The core ESLint shape rules run as warnings on the rule assets and the worker broker until their existing hits are refactored. Skill `assets/` remain copyable for other repos (destination-path headers exempt from `file-header` here).
+**Status in this repository (ggfincke-skills):** **adopted** for comments: root Prettier/ESLint, Python Ruff + comment checker, `make check` format gates, pre-commit lint-staged, and CI format jobs are wired. The Ruff shape rules gate `scripts/`, `projects/`, and the Python checker asset, with `tests/` exempt. The core ESLint shape rules run as warnings on the rule assets until their existing hits are refactored. Skill `assets/` remain copyable for other repos (destination-path headers exempt from `file-header` here).
 
 ## Applying in a repo
 

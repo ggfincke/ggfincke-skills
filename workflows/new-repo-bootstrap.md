@@ -9,7 +9,7 @@ Why a workflow and not a skill: occasional setup pass, not something to auto-fir
 Seed the repo's conventions doc before anything else - later steps reference the command names it defines. Model the structure on this repo's `AGENTS.md`:
 - A top block of repo conventions (source of truth, what not to hand-edit, where detail lives).
 - A portable vs project split if the repo has both reusable and repo-only material.
-- The gate / landing commands stated explicitly (this repo: `make check` for the full validation, test, broker, and format gate; `make install-hooks` for root-owned staged formatting plus index-snapshot validation/tests; and what CI runs). Name them so every agent lands changes the same way.
+- The gate / landing commands stated explicitly (this repo: `make check` for the full validation, test, and format gate; `make install-hooks` for root-owned staged formatting plus index-snapshot validation/tests; and what CI runs). Name them so every agent lands changes the same way.
 - A repo-specific carve-out only if this repo deviates from the `working-conventions` always-on rules (commit grouping by concern, test restraint); otherwise nothing to add - they ride in via the global always-on block.
 
 Check the repo in for a `CLAUDE.md` -> `See AGENTS.md` one-liner so both agents read the same doc (this repo does exactly that).
@@ -26,14 +26,14 @@ The comment-style rules already ship globally via the always-on block; this step
 
 ## 3. Landing gate + pre-commit hook
 
-The full gate bundles validation, tests, broker checks, and non-mutating format checks. The pre-commit hook is a narrower adapter: it formats staged files owned by the repository's formatter, then validates and tests a temporary checkout of the resulting index. In this repo (confirm against the target repo's Makefile before copying):
+The full gate bundles validation, tests, and non-mutating format checks. The pre-commit hook is a narrower adapter: it formats staged files owned by the repository's formatter, then validates and tests a temporary checkout of the resulting index. In this repo (confirm against the target repo's Makefile before copying):
 
 ```sh
-make check          # validate + test + broker-check + format-check + format-python-check
+make check          # validate + generated-check + test + format-check + format-python-check + audit
 make install-hooks  # owned staged formatting + validation/tests against the final index snapshot
 ```
 
-For a new repo without a Makefile, give it a `check` target (or `npm run check` / `just check`) that runs the validator + the test suite + format gates. Its pre-commit hook should normalize staged files first, then validate and test the updated index rather than the restored dirty worktree. This repo's hook does **not** run full `make check` (broker-check stays for CI / `make check`).
+For a new repo without a Makefile, give it a `check` target (or `npm run check` / `just check`) that runs the validator + the test suite + format gates. Its pre-commit hook should normalize staged files first, then validate and test the updated index rather than the restored dirty worktree.
 
 ## 4. Python repos
 
@@ -60,4 +60,4 @@ Optional: where the repo wants it enforced, wire a changelog-check into the `che
 
 ## 6. CI
 
-Clone the validate workflow from a sibling repo rather than writing one from scratch. This repo's `.github/workflows/validate.yml` decomposes the full local gate across Python-version, root-format, and worker-broker jobs on every push + PR, with actions pinned by SHA. Copy the structure, replace its commands with the new repo's full gate, and take current action pins from the live workflow rather than prose.
+Clone the validate workflow from a sibling repo rather than writing one from scratch. This repo's `.github/workflows/validate.yml` decomposes the full local gate across Python-version and root-format jobs on every push + PR, with actions pinned by SHA. Copy the structure, replace its commands with the new repo's full gate, and take current action pins from the live workflow rather than prose.

@@ -1,6 +1,6 @@
 ---
 name: fan-out
-description: Orchestrate a large change in parallel, modeled on Claude Code's /batch - research the codebase, decompose the work into 5 to 30 independent units, present the plan, then after approval run one background subagent per unit in an isolated worktree that implements its unit, runs the existing checks, and opens a PR. Also takes an approved plan or audit doc, whose action groups become the units. Use only when explicitly asked - "/fan-out", "fan this out", "batch this change", "run these groups in parallel". Not for a single small edit, tightly coupled work, read-only audit fan-outs (use mega-review), or external-worker delegation (use orchestrate).
+description: Orchestrate a large change in parallel, modeled on Claude Code's /batch - research the codebase, decompose the work into 5 to 30 independent units, present the plan, then after approval run one background subagent per unit in an isolated worktree that implements its unit, runs the existing checks, and opens a PR. Also takes an approved plan or audit doc, whose action groups become the units. Use only when explicitly asked - "/fan-out", "fan this out", "batch this change", "run these groups in parallel". Not for a single small edit, tightly coupled work, or read-only audit fan-outs (use mega-review).
 disable-model-invocation: true
 ---
 
@@ -108,7 +108,7 @@ When the host cannot run isolated worktree subagents, say so and offer the same 
 ## Notes
 
 - This skill mirrors `/batch` and adds two things: approved-doc input, and the repository's own branch, test, and approval conventions.
-- It uses the host's native subagents. Read-only multi-lens fan-outs belong to mega-review. External workers through the broker belong to orchestrate.
+- It uses the host's native subagents. Read-only multi-lens fan-outs belong to mega-review.
 - To clean up merged branches and worktrees afterward, use branch-sweep.
 
 ## Shared evidence and approval

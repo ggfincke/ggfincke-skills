@@ -5,8 +5,6 @@
 from __future__ import annotations
 
 import argparse
-import os
-import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -53,16 +51,6 @@ def expand_repo_root(desired: dict, repo_root: Path) -> dict:
 	return expanded
 
 
-# a working absolute node launcher is machine-local; the registry can only say "node"
-def keeps_existing_node(name: str, existing: object) -> bool:
-	if name != "worker-broker" or not isinstance(existing, str):
-		return False
-	if Path(existing).name not in ("node", "nodejs"):
-		return False
-	resolved = shutil.which(existing)
-	return bool(resolved and os.access(resolved, os.X_OK))
-
-
 def claude_entries(old_entries: dict, desired: dict) -> dict:
 	merged: dict = {}
 	for name, fields in desired.items():
@@ -77,8 +65,6 @@ def claude_entries(old_entries: dict, desired: dict) -> dict:
 				entry[key] = value
 		for key, value in fields.items():
 			entry.setdefault(key, value)
-		if keeps_existing_node(name, existing.get("command")):
-			entry["command"] = existing["command"]
 		merged[name] = entry
 	return merged
 
@@ -102,8 +88,6 @@ def codex_payload(physical: Path, desired: dict) -> tuple[bytes, bool, str]:
 			if not isinstance(entry, dict):
 				raise ValueError(f"mcp_servers.{name} must be a table")
 			for key, value in fields.items():
-				if key == "command" and keeps_existing_node(name, entry.get("command")):
-					continue
 				entry[key] = value
 			# * the registry owns env for its servers; stale machine-local bindings are dropped
 			if "env" not in fields and "env" in entry:

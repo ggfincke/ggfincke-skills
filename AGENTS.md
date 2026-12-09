@@ -1,20 +1,18 @@
 # Repository Instructions
 
 - Treat `skills/` as the canonical source of truth for installable skills.
-- Treat `agents/` as the canonical source of truth for personal Claude custom agents. Edit here and run `scripts/sync-agents.py`; never edit the installed files under `~/.claude/agents` directly.
-- Keep the worker broker source under `tools/worker-broker/`. Build `dist/` from source and run `npm --prefix tools/worker-broker run check`; never edit generated `dist/` files.
 - Keep skill frontmatter portable by default: use only `name` and `description`. The one exception is the invocation tier: `disable-model-invocation: true` makes a skill explicit-only and must be paired with `policy.allow_implicit_invocation: false` in its `agents/openai.yaml`; `user-invocable: false` keeps a reference skill model-loadable but hidden from the `/` menu (Claude only; Codex has no equivalent). Omit both for the default auto tier. The validator enforces the values and the Codex pairing.
 - Do not edit installed copies under `~/.agents/skills`, `~/.claude/skills`, `~/.gemini/antigravity-cli/skills`, or project `.claude/skills` / `.agents/skills` directly. Edit this repo and run `scripts/sync-skills.py`.
 - Put detailed material in a skill's `references/`, deterministic helpers in `scripts/`, and reusable output resources in `assets/`.
 - Do not add `README.md` files inside individual skill folders. Keep instructions in `SKILL.md` and referenced files.
-- Run `python3 scripts/validate-skills.py` (or `make check`) before syncing or committing skill, agent, or broker changes. Validation is strict by default: frontmatter beyond `name`/`description` and the invocation-tier keys fails unless you pass `--lenient-frontmatter`. `make install-hooks` installs a pre-commit hook that formats staged JS/TS and root-formatter-owned Python files first, then validates and tests a temporary checkout of the updated index (not full `make check` / broker-check). CI runs the full gate on every push/PR.
+- Run `python3 scripts/validate-skills.py` (or `make check`) before syncing or committing skill changes. Validation is strict by default: frontmatter beyond `name`/`description` and the invocation-tier keys fails unless you pass `--lenient-frontmatter`. `make install-hooks` installs a pre-commit hook that formats staged JS/TS and root-formatter-owned Python files first, then validates and tests a temporary checkout of the updated index. CI runs the full gate on every push/PR.
 
 ## Format + comment style
 
 - Owned TypeScript/JavaScript uses Allman braces, no semis, single quotes (Prettier + `prettier-plugin-brace-style`). See `skills/comment-style/references/formatting.md`.
 - Comment style (headers, plain comments, tags) is enforced by ESLint rules imported from `skills/comment-style/assets/eslint-rules/` and by the Python checker under that skill's `assets/`. Expanded guide: `skills/comment-style/references/house-guide.md`.
 - `make check` includes non-mutating `format-check` (Prettier + ESLint) and `format-python-check` (Ruff + comment checker). Ruff also gates the code-shape limits (complexity 15, 60 statements, 7 args) on `scripts/`, `projects/`, and the checker asset, with `tests/` exempt; the matching core ESLint rules are warnings for now. Mutating fixes: `make format` / `make format-python` (or `npm run format:all`).
-- Pre-commit runs `npx lint-staged` for staged `*.{js,mjs,cjs,ts,tsx}` plus Python under `scripts/`, `tests/`, `projects/`, and the adopted comment checker, then runs validate + unittest against the formatted index snapshot. Portable skill helpers remain outside the root Python formatter. The hook does **not** run broker-check; use `make check` or CI for that.
+- Pre-commit runs `npx lint-staged` for staged `*.{js,mjs,cjs,ts,tsx}` plus Python under `scripts/`, `tests/`, `projects/`, and the adopted comment checker, then runs validate + unittest against the formatted index snapshot. Portable skill helpers remain outside the root Python formatter.
 
 ## Portable vs project skills
 
@@ -70,7 +68,7 @@ _From the `working-conventions` skill; full detail & enforcers there._
 
 - Reviews, audits, and "let's discuss" are read-only until I say go ("lgtm", "do it"); then execute the whole approved scope without re-asking. For decisions, give numbered or multiple-choice options with your recommended default.
 - Once I say "full access", stop asking for routine permissions in that session. Still stop before sending, submitting, publishing, paying, deleting my data, or anything outward-facing.
-- Subagents: size the count to the work by default; go tight when I say tight, wide when I say wide; caps I give are hard limits. Among native subagents, use cheap models for search and sourcing, strong models for implementation and verification, and whatever model or effort I name; this never opts into external or local workers. Review and verify agents stay read-only; an all-pass verdict or an implementer's self-report is not proof. Stop all subagents at wrap-up.
+- Subagents: size the count to the work by default; go tight when I say tight, wide when I say wide; caps I give are hard limits. Among native subagents, use cheap models for search and sourcing, strong models for implementation and verification, and whatever model or effort I name. Review and verify agents stay read-only; an all-pass verdict or an implementer's self-report is not proof. Stop all subagents at wrap-up.
 - On long runs, post short progress unprompted (`N/M done; next: ...`) and use background waits, not blocking ones. In long autonomous runs, make the edits first and verify once at the end. If scope or cost balloons without results, stop and propose a reassessment.
 - "Be thorough" / "be extremely thorough" means: freeze the scope, gather independent evidence, report coverage counts, separate verified from candidate findings, and check the live web for current facts. Thorough analysis, concise reply; don't over-spec plans.
 - A passing build or lint is not proof of a fix. For UI bugs, restate the exact element, reproduce, and check visually after the fix; after two failed attempts, add logging or do a postmortem instead of guessing again.
@@ -95,13 +93,6 @@ _From the `working-conventions` skill; full detail & enforcers there._
 
 - Tracked code and docs never point into `dev-docs/`; detail that must travel with the code goes in a tracked doc.
 - For a long or multi-agent run, keep its briefs, baselines, and patches under `dev-docs/<topic>/`, not only in the session scratchpad, which does not survive a restart.
-
-## Opt-in external workers
-
-_From the `working-conventions` skill; full detail & enforcers there._
-
-- Use the worker broker only after an explicit current-task request for orchestrate or named external workers. A direct request is sufficient; ordinary subagent requests remain native. Local Ollama inference requires explicit task permission; prefer installed local models, exclude Ollama cloud, and never download implicitly.
-- Reuse one broker run across task waves, defaulting to four assignments (one for a single-reviewer request). Ask only before expanding scope or resources. Local workers require AC unless this run explicitly permits battery use; unknown power blocks them. Never bypass broker restrictions with shell launches, extra runs, or native model overrides.
 
 ## Subagents and parallel work
 
