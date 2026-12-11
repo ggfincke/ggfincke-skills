@@ -13,7 +13,7 @@ AGENT_INSTRUCTION = {
 	"codex": ("CODEX_HOME", ".codex", "AGENTS.md"),
 	"agents": ("AGENTS_HOME", ".agents", "AGENTS.md"),
 	"claude": ("CLAUDE_HOME", ".claude", "CLAUDE.md"),
-	"agy": ("AGY_HOME", ".gemini/antigravity-cli", "GEMINI.md"),
+	"agy": ("AGY_HOME", ".gemini/config", "GEMINI.md"),
 }
 
 
@@ -55,7 +55,7 @@ def resolve_home(
 	base = _home_override(agent, values)
 	if base is None:
 		if agent == "agy":
-			base = resolve_gemini_home(environ=values, user_home=user_home) / "antigravity-cli"
+			base = resolve_gemini_home(environ=values, user_home=user_home) / "config"
 		else:
 			base = (user_home or Path.home()) / AGENT_INSTRUCTION[agent][1]
 	return resolve_path(base)

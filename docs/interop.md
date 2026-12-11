@@ -25,7 +25,7 @@ For local development in this environment, install canonical personal skills to:
 
 - `~/.agents/skills/<skill-name>/`
 
-Codex discovers that shared location directly. Do not also install the same personal skill under `~/.codex/skills`; Codex can discover both paths and surface duplicate entries. `scripts/sync-skills.py --target agents --target claude --target agy` updates `~/.agents/skills`, `~/.claude/skills`, and `~/.gemini/antigravity-cli/skills`, while the explicit `--target codex` option remains only for legacy environments.
+Codex discovers that shared location directly. Do not also install the same personal skill under `~/.codex/skills`; Codex can discover both paths and surface duplicate entries. `scripts/sync-skills.py --target agents --target claude --target agy` updates `~/.agents/skills`, `~/.claude/skills`, and `~/.gemini/config/skills`, while the explicit `--target codex` option remains only for legacy environments.
 
 ## Coral
 
@@ -54,12 +54,12 @@ Use personal installs for workflows you want everywhere. Use project installs on
 
 Google Antigravity CLI (`agy`) and the shared Gemini environment discover skills and rules from these locations:
 
-- Global CLI skills: `$AGY_HOME/skills/<skill-name>/` (default `~/.gemini/antigravity-cli/skills/`)
+- Global skills: `$AGY_HOME/skills/<skill-name>/` (default `~/.gemini/config/skills/`)
 - Shared skills: `$GEMINI_HOME/skills/<skill-name>/` (default `~/.gemini/skills/`)
 - Project workspace skills: `.agents/skills/<skill-name>/`
 - Always-on instructions: `$GEMINI_HOME/GEMINI.md` (default `~/.gemini/GEMINI.md`)
 
-An explicit `scripts/sync-skills.py --target all` or `--target agy` seeds global skills into `~/.gemini/antigravity-cli/skills/` and writes always-on conventions into `~/.gemini/GEMINI.md`. Use `--target gemini` (or `--target agy-shared`) to explicitly seed into the shared root instead. Project-only skills install into a project's `.agents/skills` via `--target project-agy` or `--target project-agents`.
+An explicit `scripts/sync-skills.py --target all` or `--target agy` seeds global skills into `~/.gemini/config/skills/` and writes always-on conventions into `~/.gemini/GEMINI.md`. Use `--target gemini` (or `--target agy-shared`) to explicitly seed into the shared root instead. Project-only skills install into a project's `.agents/skills` via `--target project-agy` or `--target project-agents`.
 
 ## Always-On Conventions
 

@@ -2,7 +2,7 @@
 
 - Treat `skills/` as the canonical source of truth for installable skills.
 - Keep skill frontmatter portable by default: use only `name` and `description`. The one exception is the invocation tier: `disable-model-invocation: true` makes a skill explicit-only and must be paired with `policy.allow_implicit_invocation: false` in its `agents/openai.yaml`; `user-invocable: false` keeps a reference skill model-loadable but hidden from the `/` menu (Claude only; Codex has no equivalent). Omit both for the default auto tier. The validator enforces the values and the Codex pairing.
-- Do not edit installed copies under `~/.agents/skills`, `~/.claude/skills`, `~/.gemini/antigravity-cli/skills`, or project `.claude/skills` / `.agents/skills` directly. Edit this repo and run `scripts/sync-skills.py`.
+- Do not edit installed copies under `~/.agents/skills`, `~/.claude/skills`, `~/.gemini/config/skills`, or project `.claude/skills` / `.agents/skills` directly. Edit this repo and run `scripts/sync-skills.py`.
 - Put detailed material in a skill's `references/`, deterministic helpers in `scripts/`, and reusable output resources in `assets/`.
 - Do not add `README.md` files inside individual skill folders. Keep instructions in `SKILL.md` and referenced files.
 - Run `python3 scripts/validate-skills.py` (or `make check`) before syncing or committing skill changes. Validation is strict by default: frontmatter beyond `name`/`description` and the invocation-tier keys fails unless you pass `--lenient-frontmatter`. `make install-hooks` installs a pre-commit hook that formats staged JS/TS and root-formatter-owned Python files first, then validates and tests a temporary checkout of the updated index. CI runs the full gate on every push/PR.
@@ -16,7 +16,7 @@
 
 ## Portable vs project skills
 
-- `skills/` holds portable skills that sync into the shared Agents, Claude, and agy global dirs (`~/.agents`, `~/.claude`, `~/.gemini/antigravity-cli`). Codex discovers personal skills from `~/.agents/skills`; do not duplicate them under `~/.codex/skills`. The global sync (`--target all`) only ever reads `skills/`.
+- `skills/` holds portable skills that sync into the shared Agents, Claude, and agy global dirs (`~/.agents`, `~/.claude`, `~/.gemini/config`). Codex discovers personal skills from `~/.agents/skills`; do not duplicate them under `~/.codex/skills`. The global sync (`--target all`) only ever reads `skills/`.
 - `projects/<repo>/<skill>/` holds project-only skills: ones whose triggers would collide across repos, or whose body is procedure specific to one codebase. They never sync globally.
 - Install one repo's project skills into just that repo: `scripts/sync-skills.py --project-repo <repo> --project <path>` (or `make sync-project-repo REPO=<repo> PROJECT=<path>`). They land in the target's `.agents/skills`; git-exclude that path in the target repo.
 - `validate-skills.py` checks both trees, so project skills follow the same name/description rules and the same pre-commit + CI gate.

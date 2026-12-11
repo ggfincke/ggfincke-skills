@@ -87,7 +87,7 @@ class HomeResolution(unittest.TestCase):
 			# default resolution
 			self.assertEqual(
 				paths.resolve_home("agy", environ={}, user_home=home),
-				home / ".gemini" / "antigravity-cli",
+				home / ".gemini" / "config",
 			)
 			self.assertEqual(
 				paths.resolve_gemini_home(environ={}, user_home=home), home / ".gemini"
@@ -114,7 +114,7 @@ class HomeResolution(unittest.TestCase):
 				paths.resolve_home(
 					"agy", environ={"GEMINI_HOME": str(custom_gemini)}, user_home=home
 				),
-				custom_gemini / "antigravity-cli",
+				custom_gemini / "config",
 			)
 			self.assertEqual(
 				paths.instruction_path(
