@@ -1,0 +1,5 @@
+interface:
+  short_description: "Debate a question across chosen models in parallel"
+  default_prompt: "Use $debate to run a read-only debate (or $debate continue for one more round) across user-chosen models via consult_models and synthesize verified agreement, dissent, changed positions, and a verdict."
+policy:
+  allow_implicit_invocation: false
