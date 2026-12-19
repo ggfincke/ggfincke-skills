@@ -595,13 +595,13 @@ class AgySyncTargets(unittest.TestCase):
 	def test_expand_targets_all_includes_agy(self) -> None:
 		with tempfile.TemporaryDirectory() as d:
 			home = Path(d).resolve()
-			with mock.patch.dict("os.environ", {"HOME": str(home)}):
+			with mock.patch.dict("os.environ", {"HOME": str(home)}, clear=True):
 				targets = sync.expand_targets(["all"], project=None)
 				labels = [name for name, _ in targets]
 				self.assertEqual(labels, ["agents", "claude", "agy"])
 				dest_paths = {name: path for name, path in targets}
 				self.assertEqual(
-					dest_paths["agy"], (home / ".gemini" / "antigravity-cli" / "skills").resolve()
+					dest_paths["agy"], (home / ".gemini" / "config" / "skills").resolve()
 				)
 
 	def test_expand_targets_agy_gemini_and_project_agy(self) -> None:
@@ -609,14 +609,12 @@ class AgySyncTargets(unittest.TestCase):
 			home = Path(d).resolve()
 			project = home / "my-project"
 			project.mkdir()
-			with mock.patch.dict("os.environ", {"HOME": str(home)}):
+			with mock.patch.dict("os.environ", {"HOME": str(home)}, clear=True):
 				# agy target
 				targets = sync.expand_targets(["agy"], project=None)
 				self.assertEqual(len(targets), 1)
 				self.assertEqual(targets[0][0], "agy")
-				self.assertEqual(
-					targets[0][1], (home / ".gemini" / "antigravity-cli" / "skills").resolve()
-				)
+				self.assertEqual(targets[0][1], (home / ".gemini" / "config" / "skills").resolve())
 
 				# gemini target
 				targets = sync.expand_targets(["gemini"], project=None)
@@ -646,7 +644,7 @@ class AgySyncTargets(unittest.TestCase):
 			root = Path(d)
 			home = root / "home"
 			gemini_home = (home / ".gemini").resolve()
-			agy_home = (gemini_home / "antigravity-cli").resolve()
+			agy_home = (gemini_home / "config").resolve()
 			gemini_home.mkdir(parents=True)
 			source = root / "source" / "demo-skill"
 			source.mkdir(parents=True)

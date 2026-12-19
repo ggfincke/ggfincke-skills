@@ -1,6 +1,7 @@
 ---
 name: canvas-refresh
 description: Refresh Canvas course materials through 456code's shared browser, verify original downloads, and update the configured local folders and Google Drive mirror. Use for "refresh Canvas", "pull my class materials", or resuming a partial course sync. This workflow does not submit coursework, attempt quizzes, collect grades, or mirror external services.
+disable-model-invocation: true
 ---
 
 # Canvas refresh
