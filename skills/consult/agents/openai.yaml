@@ -1,0 +1,5 @@
+interface:
+  short_description: "Consult chosen models in parallel for read-only advice"
+  default_prompt: "Use $consult to gather independent read-only opinions from user-chosen models via consult_models and synthesize verified agreement, dissent, and a verdict."
+policy:
+  allow_implicit_invocation: false
