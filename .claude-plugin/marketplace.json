@@ -1,0 +1,14 @@
+{
+  "name": "ggfincke-skills",
+  "description": "Garrett Fincke's portable coding skills",
+  "owner": {
+    "name": "Garrett Fincke"
+  },
+  "plugins": [
+    {
+      "name": "ggfincke-skills",
+      "source": "./",
+      "description": "Every portable skill under skills/, installed as one plugin"
+    }
+  ]
+}
