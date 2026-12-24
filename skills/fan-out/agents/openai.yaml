@@ -1,5 +1,5 @@
 interface:
   short_description: "Run independent units in parallel with subagents"
-  default_prompt: "Use $fan-out to split this work into independent units and run them in parallel with native subagents."
+  default_prompt: "Use $fan-out to split this work into independent units and run them in parallel with subagents."
 policy:
   allow_implicit_invocation: false
