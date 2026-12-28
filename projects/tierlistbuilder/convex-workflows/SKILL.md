@@ -106,9 +106,10 @@ The [provenance manifest](references/provenance.json) maps all eighteen adapted
 Markdown bodies to their original local paths and hashes. It also records the
 eight UI/icon files retained in the recovery snapshot without creating extra
 discovery entries. The source is `get-convex/agent-skills`; the manifest records a
-verified byte-equivalent revision, not a known historical install revision. No
-general license for the skill prose was found. Keep this adapted package local
-and unpublished until an applicable license or maintainer permission is established.
+verified byte-equivalent revision, not a known historical install revision. The
+source repository has been licensed under Apache 2.0 since 2026-08-31, and its
+maintainer confirmed in issue 28 that this covers the whole repository. Keep
+[LICENSE.txt](LICENSE.txt) with this adapted package.
 These references are locally maintained adaptations, checked against project
 state and primary docs on 2026-08-27. Refresh only affected claims
 and examples, preserve useful specialist material, and validate the complete

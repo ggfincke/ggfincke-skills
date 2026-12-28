@@ -167,3 +167,7 @@ python3 scripts/sync-skills.py --project-repo tierlistbuilder --project /path/to
 After reviewing that target-specific plan, repeat without `--dry-run`. Follow the target's local exclude convention for both skill roots; the example does not install anything by itself. Fresh host sessions are needed to check discovery independently of files on disk.
 
 Use `make generate` to refresh compiled rule collections, this repository's generated `AGENTS.md` region, and the Cursor guard asset. `make generated-check` verifies all three sources without writing. Repository instruction generation has a fixed local target and does not relax installer destination guards.
+
+## License
+
+My own work in this repo is available under the [MIT License](LICENSE). Skills adapted from other projects keep their original licenses, which are included in each skill's folder.

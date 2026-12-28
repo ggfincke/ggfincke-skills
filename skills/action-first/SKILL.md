@@ -44,4 +44,4 @@ Then check: reading only the first line and the last line, does the reader know 
 
 - Codex disables implicit invocation through `agents/openai.yaml`. Other hosts use the explicit invocation contract in this description and body; this skill contributes no global always-on rules.
 - Rule 10 is the one most likely to be misread. It targets filler, not caveats - if cutting a sentence changes what the reader would decide, it was substance.
-- Adapted from the MIT-licensed `i-have-adhd` skill by ayghri (github.com/ayghri/i-have-adhd), itself loosely based on *The Adult ADHD Tool Kit* by Ramsay and Rostain.
+- Adapted from the MIT-licensed `i-have-adhd` skill by ayghri (github.com/ayghri/i-have-adhd; see [LICENSE.txt](LICENSE.txt)), itself loosely based on *The Adult ADHD Tool Kit* by Ramsay and Rostain.

@@ -13,13 +13,19 @@
     "checked_at": "2026-08-27",
     "current_upstream_head": "6bc4b14a2dcd73fd388eb0570afe6d1cdb185f2e",
     "reachable_revisions_examined": 55,
-    "skill_prose_license": null,
-    "asset_notice_scope": "THIRD_PARTY_NOTICES.md supplies an MIT notice for Heroicons SVG assets only; it does not license the skill prose.",
-    "publication_status": "Keep this adapted package local and unpublished until an applicable prose license or maintainer permission is established.",
+    "skill_prose_license": "Apache-2.0",
+    "license_update": {
+      "checked_at": "2026-12-27",
+      "upstream_head": "d06f2e4ec07e4db6369b23977b979fcbc16eba62",
+      "license_added": "2026-08-31",
+      "license_commit": "573efe8"
+    },
+    "asset_notice_scope": "THIRD_PARTY_NOTICES.md supplies an MIT notice for Heroicons SVG assets only; the Apache 2.0 license covers the skill prose.",
+    "publication_status": "Redistribution is allowed under Apache 2.0. Keep LICENSE.txt with this adapted package.",
     "maintainer_clarification_issue": "https://github.com/get-convex/agent-skills/issues/28",
     "official_skill_directory": "https://docs.convex.dev/ai/agent-skills"
   },
-  "origin_note": "The upstream repository and equivalent source revision are verified; the exact historical install revision and any redistribution license for the skill prose remain unknown. Per-file original_upstream_revision and original_license fields preserve the original import-time record. Do not infer a prose license from the Convex SDK, icon notices or other vendor skills. Local adaptation is not a redistribution license.",
+  "origin_note": "The upstream repository and equivalent source revision are verified; the exact historical install revision remains unknown. Per-file original_upstream_revision and original_license fields preserve the original import-time record. The Apache 2.0 license was added after this import, as recorded in license_review.",
   "preservation_note": "All four entrypoint bodies and fourteen references were fully read and adapted into the mapped guides. Duplicate checklists and unsafe/stale executable examples were rewritten, not byte-preserved in active guidance. Exact original bytes for all 26 files remain in the recovery snapshot; UI metadata/icons do not create extra entrypoints.",
   "recovery_snapshot": "/Users/ggfincke/Documents/Codex/2026-08-27/can-x20/work/skills-implementation/phase-c-convex-source",
   "source_inventory_receipt": "/Users/ggfincke/Documents/Codex/2026-08-27/can-x20/work/skills-implementation/phase-c-convex-source-manifest.json",
