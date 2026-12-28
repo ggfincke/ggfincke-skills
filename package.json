@@ -1,6 +1,7 @@
 {
   "name": "ggfincke-skills",
   "private": true,
+  "license": "MIT",
   "description": "Root tooling for Prettier/ESLint format + comment-style gates",
   "type": "module",
   "engines": {
