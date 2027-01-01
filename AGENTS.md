@@ -55,8 +55,8 @@ _From the `comment-style` skill; full detail & enforcers there._
 _From the `working-conventions` skill; full detail & enforcers there._
 
 - Reviews, audits, and "let's discuss" are read-only until I say go ("lgtm", "do it"); then execute the whole approved scope without re-asking.
-- Subagents: size the count to the work by default; go tight when I say tight, wide when I say wide; caps I give are hard limits. Use cheap models for search/sourcing, strong models for implementation/verification, and whatever model or effort I name. Review/verify agents stay read-only; self-reports or all-pass verdicts are not proof. Stop all subagents at wrap-up.
-- On long runs, post short progress unprompted (`N/M done; next: ...`) and use background waits, not blocking ones. In long autonomous runs, make the edits first and verify once at the end. If scope or cost balloons without results, stop and propose a reassessment.
+- Subagents: size the count to the work by default; go tight when I say tight, wide when I say wide; caps I give are hard limits. Width only changes how finely work splits and how many run at once, never the scope, checks or number of passes. Use cheap models for search/sourcing, strong models for implementation/verification, and whatever model or effort I name. Review/verify agents stay read-only; self-reports or all-pass verdicts are not proof. Stop all subagents at wrap-up.
+- On long runs, post short progress unprompted (`N/M done; next: ...`) and use background waits, not blocking ones. If scope or cost balloons without results, stop and propose a reassessment.
 - "Be thorough" / "be extremely thorough" means: freeze scope, gather independent evidence, report coverage counts, separate verified from candidate findings, and check the live web for current facts.
 - A passing build or lint is not proof of a fix. For UI bugs, restate the exact element, reproduce, and check visually after the fix; after two failed attempts, add logging or do a postmortem instead of guessing again.
 - Minimal diff: don't touch what I didn't name or add unrequested UI, labels, or docs, and do obvious mechanical follow-ups now instead of filing them for later. Pre-1.0 repos with no users get clean breaks: no compat shims, deprecation paths, or dual code (a repo's AGENTS.md overrides).
@@ -83,10 +83,20 @@ Implement the simplest design that fully preserves the requirements, invariants,
 
 Do not equate simplicity with fewer files or fewer lines. Do not introduce abstractions, configuration, indirection, or extension points without a present repository-backed need. When adding a meaningful abstraction, state what concrete variation or policy it captures.
 
+## Job verification
+
+_From the `working-conventions` skill; full detail & enforcers there._
+
+- Verify a job once, after all of it is integrated and any review I chose and its fixes are done. Combine the checks, drop duplicates, and after a failure rerun only what the fix affects. A single clear request or an approved plan is done after its last step; open-ended work is done when I say so. Until then, keep a list of the checks still owed.
+- Follow the testing depth and timing I pick; by default, test what the changes affect, at the end. Only "as needed" allows a narrow test mid-job. Otherwise run just formatting, lint and type checks scoped to what changed until the job is done, and hold builds, tests and runtime checks. "Before push/PR" holds them until I authorize a push or PR. Raise conflicts before proceeding. "None" means no tests, builds or runtime checks at all; say the work is untested.
+- No testing choice by itself permits writing tests, whole suites, paid evals, browsers, devices or publishing, and none skips a check the repo, a hook or CI requires.
+- If 456code's `work_job` tool is available, the lead agent tracks real implementation or verification work with it, never chat, planning or read-only work: `status` first, `defer` with every check still owed, `begin` before running them, then `pass` or `fail` with the `attemptId` and a `summary`. Use `begin` with `pushAuthorized: true` for an authorized push or PR, `checkpoint: true` when I ask to test now, `finish` when the job is done without tests, and `stop` if I drop it. Subagents never call it.
+
 ## Subagents and parallel work
 
 _From the `working-conventions` skill; full detail & enforcers there._
 
+- When work is split across agents, launch every independent piece together and hold back only what truly depends on another. The lead integrates each wave. Subagents run only the checks my testing choice allows and report what still needs testing.
 - In a tree other agents or sessions are editing, do not run `git stash`, `git checkout`, or `git restore`, and do not tell a subagent to; undo scratch changes by re-editing. Give parallel agents disjoint files.
 - After worktree agents finish, check the current branch before committing.
 
